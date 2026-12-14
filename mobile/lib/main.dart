@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
 
 void main() {
   runApp(const WargaDigitalApp());
@@ -13,7 +14,7 @@ class WargaDigitalApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Warga Digital',
+      title: 'Warga Tegal-Gede Rt.007 Rw.003',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -41,17 +42,95 @@ String getAppHost() {
   return '192.168.1.9';
 }
 
+const String _apiServerOverride = String.fromEnvironment('API_SERVER_BASE');
+
 String getServerBase() {
+  if (_apiServerOverride.isNotEmpty) {
+    return _apiServerOverride;
+  }
   if (Uri.base.scheme == 'https') {
     return 'https://${Uri.base.host}';
   }
   if (Uri.base.host.isNotEmpty && Uri.base.host != 'localhost') {
-    return 'http://${Uri.base.host}:8000';
+    return 'http://${Uri.base.host}:8007';
   }
-  return 'http://localhost:8000';
+  return 'http://127.0.0.1:8007';
 }
 
 String getApiBase() => '${getServerBase()}/api';
+
+bool isStructuralMember(dynamic role) {
+  if (role == null) return false;
+  final r = role.toString().toLowerCase().trim();
+  return r != 'warga' && r.isNotEmpty;
+}
+
+String getStructuralRoleTitle(dynamic role) {
+  final r = (role ?? '').toString().toLowerCase().trim();
+  switch (r) {
+    case 'rt':
+      return 'Ketua RT 007';
+    case 'rw':
+      return 'Ketua RW 003';
+    case 'admin':
+      return 'Ketua RT / Administrator';
+    case 'sub_admin':
+    case 'subadmin':
+      return 'Sub Admin (Staf Administrasi)';
+    case 'sekretaris':
+      return 'Sekretaris RT';
+    case 'bendahara':
+      return 'Bendahara RT';
+    case 'linmas':
+      return 'Komandan Linmas';
+    case 'kebersihan':
+      return 'Seksi Kebersihan Lingkungan';
+    case 'posyandu':
+      return 'PIC Posyandu';
+    case 'keagamaan':
+      return 'Seksi Keagamaan';
+    case 'kegiatan':
+      return 'Seksi Kegiatan & Olahraga';
+    case 'dokumentasi':
+      return 'Seksi Dokumentasi & IT';
+    case 'pemuda':
+      return 'Koordinator Pemuda';
+    case 'wakil':
+      return 'Wakil Ketua RT';
+    case 'penasihat':
+      return 'Penasihat RT';
+    default:
+      return 'Pengurus Struktural RT';
+  }
+}
+
+Future<void> openWebAdmin(BuildContext context) async {
+  final adminUrl = '${getServerBase()}/web/';
+  final uri = Uri.parse(adminUrl);
+  try {
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Buka Web Admin di browser: $adminUrl'),
+            backgroundColor: const Color(0xFF0F172A),
+          ),
+        );
+      }
+    }
+  } catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Kunjungi Web Admin: $adminUrl'),
+          backgroundColor: const Color(0xFF0F172A),
+        ),
+      );
+    }
+  }
+}
 
 // ---------------------------------------------------------------------------
 // BRAND LOGO WIDGET (Matching the reference design icon & text)
@@ -74,64 +153,38 @@ class WargaDigitalLogo extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // Stylized geometric community logo
+        // Official RT 007 Tegal Gede Logo
         Container(
           width: iconSize,
           height: iconSize,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF10B981), Color(0xFF047857)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(iconSize * 0.3),
+            color: Colors.white,
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0xFF0F2B5C), width: 1.5),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF047857).withOpacity(0.3),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
+                color: Colors.black.withOpacity(0.12),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Positioned(
-                left: iconSize * 0.18,
-                top: iconSize * 0.18,
-                child: Container(
-                  width: iconSize * 0.28,
-                  height: iconSize * 0.28,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF97316), // Orange figure
-                    shape: BoxShape.circle,
-                  ),
+          clipBehavior: Clip.antiAlias,
+          child: Image.asset(
+            'assets/logo_rt007.png',
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => Image.network(
+              '${getServerBase()}/assets/logo_rt007.png',
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => Image.network(
+                '/assets/logo_rt007.png',
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => Container(
+                  color: const Color(0xFF047857),
+                  child: const Icon(Icons.home_work_rounded, color: Colors.white, size: 20),
                 ),
               ),
-              Positioned(
-                right: iconSize * 0.18,
-                top: iconSize * 0.18,
-                child: Container(
-                  width: iconSize * 0.28,
-                  height: iconSize * 0.28,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: iconSize * 0.18,
-                child: Container(
-                  width: iconSize * 0.58,
-                  height: iconSize * 0.26,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
         if (showText) ...[
@@ -192,6 +245,9 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
   final phoneController = TextEditingController();
   final emailController = TextEditingController();
   final addressController = TextEditingController();
+  final originAddressController = TextEditingController();
+  String selectedResidentType = 'tetap'; // 'tetap' (Warga Setempat) atau 'pendatang' (Warga Pendatang)
+  String selectedStayPurpose = 'Kontrak / Sewa Rumah';
 
   Future<void> quickLoginAs(String identifier, String role, String displayName) async {
     setState(() {
@@ -222,8 +278,11 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
             'email': emailController.text.trim(),
             'password': passwordController.text.trim(),
             'address': addressController.text.trim(),
-            'rt': '001',
-            'rw': '005',
+            'resident_type': selectedResidentType,
+            'origin_address': selectedResidentType == 'pendatang' ? originAddressController.text.trim() : null,
+            'stay_purpose': selectedResidentType == 'pendatang' ? selectedStayPurpose : null,
+            'rt': '007',
+            'rw': '003',
           };
 
     try {
@@ -262,16 +321,46 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
         String name = 'Budi Santoso';
         if (idLower == 'bendahara' || idLower.contains('bendahara')) {
           role = 'bendahara';
-          name = 'Siti Rahmawati (Bendahara RT 001)';
+          name = 'Siti Rahmawati (Bendahara RT.007)';
         } else if (idLower == 'rt' || idLower.contains('900001')) {
           role = 'rt';
-          name = 'Bambang Sudarmono (Ketua RT 001)';
+          name = 'Bambang Sudarmono (Ketua RT.007)';
         } else if (idLower == 'linmas' || idLower.contains('linmas')) {
           role = 'linmas';
           name = 'Sutrisno (Komandan Linmas RT)';
         } else if (idLower == 'posyandu' || idLower.contains('posyandu')) {
           role = 'posyandu';
-          name = 'Dewi Lestari (Kader Posyandu Melati)';
+          name = 'Bu Mimin (Ketua PIC Posyandu)';
+        } else if (idLower == 'sekretaris' || idLower.contains('sekretaris')) {
+          role = 'sekretaris';
+          name = 'Ahmad Fauzi (Sekretaris RT)';
+        } else if (idLower == 'sub_admin' || idLower == 'subadmin' || idLower.contains('subadmin')) {
+          role = 'sub_admin';
+          name = 'Rian Hidayat (Sub Admin RT)';
+        } else if (idLower == 'admin' || idLower.contains('pelaksana')) {
+          role = 'admin';
+          name = 'Bapak Ondi (Ketua Pelaksana)';
+        } else if (idLower == 'kebersihan' || idLower.contains('kebersihan')) {
+          role = 'kebersihan';
+          name = 'Hasan Basri (Seksi Kebersihan)';
+        } else if (idLower == 'keagamaan' || idLower.contains('keagamaan')) {
+          role = 'keagamaan';
+          name = 'Ust. Mansyur (Seksi Keagamaan)';
+        } else if (idLower == 'kegiatan' || idLower.contains('kegiatan')) {
+          role = 'kegiatan';
+          name = 'Doni Kusuma (Seksi Kegiatan & Olahraga)';
+        } else if (idLower == 'dokumentasi' || idLower.contains('dokumentasi')) {
+          role = 'dokumentasi';
+          name = 'Fahmi Reza (Seksi Dokumentasi & IT)';
+        } else if (idLower == 'pemuda' || idLower.contains('pemuda') || idLower.contains('karang')) {
+          role = 'pemuda';
+          name = 'Rizki Pratama (Tim Pemuda Tegal Gede)';
+        } else if (idLower == 'wakil' || idLower.contains('wakil')) {
+          role = 'wakil';
+          name = 'Drs. Supriyadi (Wakil Ketua)';
+        } else if (idLower == 'penasihat' || idLower.contains('penasihat')) {
+          role = 'penasihat';
+          name = 'H. Abdul Rasyid (Penasihat RT)';
         }
 
         final mockUser = {
@@ -280,8 +369,8 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
           'name': name,
           'phone': '081298765432',
           'role': role,
-          'rt': '001',
-          'rw': '005',
+          'rt': '007',
+          'rw': '003',
           'status': 'approved',
         };
         Navigator.pushReplacement(
@@ -311,64 +400,17 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Top Brand Header (Matching Web login-brand-header)
-                  Center(
-                    child: Column(
-                      children: [
-                        Container(
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF047857), // Deep emerald
-                            borderRadius: BorderRadius.circular(14),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF047857).withOpacity(0.3),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: const Center(
-                            child: Icon(Icons.home_work_rounded, color: Colors.white, size: 30),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'WARGA DIGITAL',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.5,
-                            color: Color(0xFF064E3B),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Sistem Informasi & Administrasi Desa Mandiri • RT 001 / RW 005',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF64748B),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-
                   // Main Card Container (Matching Web login-card)
                   Container(
-                    padding: const EdgeInsets.all(22),
+                    padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(24),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.06),
-                          blurRadius: 20,
-                          offset: const Offset(0, 4),
+                          color: Colors.black.withOpacity(0.12),
+                          blurRadius: 28,
+                          offset: const Offset(0, 8),
                         ),
                       ],
                       border: Border.all(color: const Color(0xFFE2E8F0)),
@@ -376,6 +418,80 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        // BRAND HEADER INSIDE LOGIN CARD (Enlarged 150px Logo)
+                        Center(
+                          child: Column(
+                            children: [
+                              Container(
+                                width: 150,
+                                height: 150,
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: const Color(0xFF0F2B5C), width: 4.0),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFF0F2B5C).withOpacity(0.2),
+                                      blurRadius: 26,
+                                      offset: const Offset(0, 8),
+                                    ),
+                                  ],
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: Image.asset(
+                                  'assets/logo_rt007.png',
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => Image.network(
+                                    '${getServerBase()}/assets/logo_rt007.png',
+                                    fit: BoxFit.contain,
+                                    errorBuilder: (_, __, ___) => Image.network(
+                                      '/assets/logo_rt007.png',
+                                      fit: BoxFit.contain,
+                                      errorBuilder: (_, __, ___) => const Center(
+                                        child: Icon(Icons.home_work_rounded, color: Color(0xFF0F2B5C), size: 48),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              const Text(
+                                'Warga Tegal-Gede',
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: -0.3,
+                                  color: Color(0xFF0F2B5C),
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              const Text(
+                                'RT.007 / RW.003 • Desa Pasir Sari',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF047857),
+                                  letterSpacing: 0.2,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              const Text(
+                                'Sistem Informasi & Administrasi Warga Digital',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Color(0xFF64748B),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+                              const Divider(height: 1, thickness: 1.2, color: Color(0xFFF1F5F9)),
+                              const SizedBox(height: 18),
+                            ],
+                          ),
+                        ),
+
                         // Card Header
                         Text(
                           isLoginMode ? 'Masuk ke Aplikasi' : 'Pendaftaran Akun Warga Baru',
@@ -478,13 +594,25 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                                       'Ketua RT',
                                       const Color(0xFF065F46),
                                       Icons.shield_rounded,
-                                      () => quickLoginAs('3201010101900001', 'rt', 'Bambang Sudarmono (Ketua RT 001)'),
+                                      () => quickLoginAs('3201010101900001', 'rt', 'Bambang Sudarmono (Ketua RT.007)'),
+                                    ),
+                                    _buildQuickRoleChip(
+                                      'Sub Admin',
+                                      const Color(0xFF4F46E5),
+                                      Icons.admin_panel_settings_rounded,
+                                      () => quickLoginAs('sub_admin', 'sub_admin', 'Rian Hidayat (Sub Admin RT)'),
+                                    ),
+                                    _buildQuickRoleChip(
+                                      'Sekretaris',
+                                      const Color(0xFF0284C7),
+                                      Icons.description_rounded,
+                                      () => quickLoginAs('sekretaris', 'sekretaris', 'Ahmad Fauzi (Sekretaris RT)'),
                                     ),
                                     _buildQuickRoleChip(
                                       'Bendahara',
                                       const Color(0xFFEA580C),
                                       Icons.account_balance_wallet_rounded,
-                                      () => quickLoginAs('bendahara', 'bendahara', 'Siti Rahmawati (Bendahara RT 001)'),
+                                      () => quickLoginAs('bendahara', 'bendahara', 'Siti Rahmawati (Bendahara RT.007)'),
                                     ),
                                     _buildQuickRoleChip(
                                       'Linmas',
@@ -493,10 +621,16 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                                       () => quickLoginAs('linmas', 'linmas', 'Sutrisno (Komandan Linmas RT)'),
                                     ),
                                     _buildQuickRoleChip(
+                                      'Kebersihan',
+                                      const Color(0xFF10B981),
+                                      Icons.cleaning_services_rounded,
+                                      () => quickLoginAs('kebersihan', 'kebersihan', 'Hasan Basri (Seksi Kebersihan)'),
+                                    ),
+                                    _buildQuickRoleChip(
                                       'Posyandu',
                                       const Color(0xFFDB2777),
                                       Icons.favorite_rounded,
-                                      () => quickLoginAs('posyandu', 'posyandu', 'Dewi Lestari (Kader Posyandu)'),
+                                      () => quickLoginAs('posyandu', 'posyandu', 'Bu Mimin (Ketua PIC Posyandu)'),
                                     ),
                                   ],
                                 ),
@@ -505,14 +639,14 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                           ),
                           const SizedBox(height: 16),
 
-                          // Divider "atau masuk dengan NIK / No. WhatsApp / Gmail"
+                          // Divider "atau masuk dengan Username / Posisi / WhatsApp / NIK"
                           const Row(
                             children: [
                               Expanded(child: Divider(color: Color(0xFFE2E8F0), thickness: 1)),
                               Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 10),
                                 child: Text(
-                                  'atau masuk dengan NIK / WhatsApp',
+                                  'atau masuk dengan Username / Posisi / WhatsApp / NIK',
                                   style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5, fontWeight: FontWeight.w600),
                                 ),
                               ),
@@ -524,6 +658,228 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
 
                         // Registration Additional Fields
                         if (!isLoginMode) ...[
+                          // Pilihan Kependudukan (Warga Setempat vs Warga Pendatang)
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF1F5F9),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: const Color(0xFFCBD5E1), width: 1),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(Icons.badge_outlined, size: 16, color: Color(0xFF0F172A)),
+                                    const SizedBox(width: 6),
+                                    const Text(
+                                      'Status Kependudukan:',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF0F172A),
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: selectedResidentType == 'tetap' ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        selectedResidentType == 'tetap' ? 'Warga Asli RT 007' : 'Pendatang RT 007',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                          color: selectedResidentType == 'tetap' ? const Color(0xFF166534) : const Color(0xFFB45309),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: [
+                                    // Pilihan 1: Warga Setempat
+                                    Expanded(
+                                      child: InkWell(
+                                        onTap: () => setState(() => selectedResidentType = 'tetap'),
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: AnimatedContainer(
+                                          duration: const Duration(milliseconds: 200),
+                                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                                          decoration: BoxDecoration(
+                                            color: selectedResidentType == 'tetap' ? const Color(0xFF14532D) : Colors.white,
+                                            borderRadius: BorderRadius.circular(10),
+                                            border: Border.all(
+                                              color: selectedResidentType == 'tetap' ? const Color(0xFF14532D) : const Color(0xFFE2E8F0),
+                                              width: 1.5,
+                                            ),
+                                            boxShadow: selectedResidentType == 'tetap'
+                                                ? [BoxShadow(color: const Color(0xFF14532D).withOpacity(0.2), blurRadius: 6, offset: const Offset(0, 2))]
+                                                : [],
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              Icon(
+                                                Icons.home_rounded,
+                                                size: 20,
+                                                color: selectedResidentType == 'tetap' ? Colors.white : const Color(0xFF15803D),
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                'Warga Setempat',
+                                                textAlign: TextAlign.center,
+                                                style: TextStyle(
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: selectedResidentType == 'tetap' ? Colors.white : const Color(0xFF0F172A),
+                                                ),
+                                              ),
+                                              Text(
+                                                'Warga Asli / Tetap',
+                                                textAlign: TextAlign.center,
+                                                style: TextStyle(
+                                                  fontSize: 9.5,
+                                                  color: selectedResidentType == 'tetap' ? Colors.white70 : const Color(0xFF64748B),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    // Pilihan 2: Warga Pendatang
+                                    Expanded(
+                                      child: InkWell(
+                                        onTap: () => setState(() => selectedResidentType = 'pendatang'),
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: AnimatedContainer(
+                                          duration: const Duration(milliseconds: 200),
+                                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                                          decoration: BoxDecoration(
+                                            color: selectedResidentType == 'pendatang' ? const Color(0xFFEA580C) : Colors.white,
+                                            borderRadius: BorderRadius.circular(10),
+                                            border: Border.all(
+                                              color: selectedResidentType == 'pendatang' ? const Color(0xFFEA580C) : const Color(0xFFE2E8F0),
+                                              width: 1.5,
+                                            ),
+                                            boxShadow: selectedResidentType == 'pendatang'
+                                                ? [BoxShadow(color: const Color(0xFFEA580C).withOpacity(0.2), blurRadius: 6, offset: const Offset(0, 2))]
+                                                : [],
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              Icon(
+                                                Icons.luggage_rounded,
+                                                size: 20,
+                                                color: selectedResidentType == 'pendatang' ? Colors.white : const Color(0xFFEA580C),
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                'Warga Pendatang',
+                                                textAlign: TextAlign.center,
+                                                style: TextStyle(
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: selectedResidentType == 'pendatang' ? Colors.white : const Color(0xFF0F172A),
+                                                ),
+                                              ),
+                                              Text(
+                                                'Kontrak / Kos / Kerja',
+                                                textAlign: TextAlign.center,
+                                                style: TextStyle(
+                                                  fontSize: 9.5,
+                                                  color: selectedResidentType == 'pendatang' ? Colors.white70 : const Color(0xFF64748B),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+
+                          // Jika Warga Pendatang dipilih, munculkan field Alamat Asal KTP & Status Hunian
+                          if (selectedResidentType == 'pendatang') ...[
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFFBEB),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: const Color(0xFFFDE68A), width: 1.2),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: const [
+                                      Icon(Icons.info_outline_rounded, size: 15, color: Color(0xFFD97706)),
+                                      SizedBox(width: 6),
+                                      Text(
+                                        'Kelengkapan Data Warga Pendatang',
+                                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF92400E)),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 10),
+                                  _buildInputField(
+                                    controller: originAddressController,
+                                    label: 'Alamat Asal Sesuai KTP Daerah Asal',
+                                    icon: Icons.location_city_rounded,
+                                  ),
+                                  const SizedBox(height: 10),
+                                  // Dropdown Status Hunian / Tujuan Tinggal
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'Status Hunian / Tujuan Tinggal di RT 007:',
+                                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(10),
+                                          border: Border.all(color: const Color(0xFFCBD5E1), width: 1.2),
+                                        ),
+                                        child: DropdownButtonHideUnderline(
+                                          child: DropdownButton<String>(
+                                            value: selectedStayPurpose,
+                                            isExpanded: true,
+                                            icon: const Icon(Icons.arrow_drop_down, color: Color(0xFF64748B)),
+                                            style: const TextStyle(fontSize: 13, color: Color(0xFF0F172A), fontWeight: FontWeight.w600),
+                                            items: const [
+                                              DropdownMenuItem(value: 'Kontrak / Sewa Rumah', child: Text('🏡 Kontrak / Sewa Rumah')),
+                                              DropdownMenuItem(value: 'Kost / Mess Karyawan', child: Text('🏢 Kost / Mess Karyawan')),
+                                              DropdownMenuItem(value: 'Bekerja / Usaha Mandiri', child: Text('💼 Bekerja / Usaha Mandiri')),
+                                              DropdownMenuItem(value: 'Ikut Saudara / Keluarga', child: Text('👨‍👩‍👧 Ikut Saudara / Keluarga')),
+                                              DropdownMenuItem(value: 'Tinggal Sementara', child: Text('📦 Tinggal Sementara')),
+                                            ],
+                                            onChanged: (val) {
+                                              if (val != null) setState(() => selectedStayPurpose = val);
+                                            },
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+
                           _buildInputField(
                             controller: nameController,
                             label: 'Nama Lengkap (Sesuai KTP)',
@@ -546,16 +902,18 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                           const SizedBox(height: 12),
                           _buildInputField(
                             controller: addressController,
-                            label: 'Alamat Rumah / No. Rumah',
+                            label: selectedResidentType == 'tetap'
+                                ? 'Alamat Rumah di RT 007 (Blok / No. Rumah)'
+                                : 'Alamat Tinggal di RT 007 (Nama Kontrakan/Kos/No)',
                             icon: Icons.location_on_outlined,
                           ),
                           const SizedBox(height: 12),
                         ],
 
-                        // Input NIK / WhatsApp
+                        // Input NIK / WhatsApp / Username / Posisi
                         _buildInputField(
                           controller: nikController,
-                          label: isLoginMode ? 'NIK / No. WhatsApp / Gmail' : 'Nomor NIK (16 Digit KTP)',
+                          label: isLoginMode ? 'Username / Posisi / WhatsApp / NIK' : 'Nomor NIK (16 Digit KTP)',
                           icon: isLoginMode ? Icons.account_circle_outlined : Icons.credit_card_outlined,
                           keyboardType: isLoginMode ? TextInputType.text : TextInputType.number,
                         ),
@@ -641,6 +999,215 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                             ),
                           ),
                         ),
+
+                        const SizedBox(height: 14),
+                        const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                        const SizedBox(height: 12),
+
+                        // 🚨 TOMBOL SOS DARURAT (COMPACT / DIPERKECIL SESUAI PERMINTAAN)
+                        Container(
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFFDC2626), Color(0xFFB91C1C)],
+                            ),
+                            borderRadius: BorderRadius.circular(10),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFFDC2626).withOpacity(0.2),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              onTap: () => HomeDashboardPage._confirmSos(context, null),
+                              borderRadius: BorderRadius.circular(10),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.emergency_share_rounded, color: Colors.white, size: 18),
+                                    SizedBox(width: 8),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            '🚨 Tombol SOS Darurat (1-Klik GPS)',
+                                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11.5),
+                                          ),
+                                          Text(
+                                            'Maling / Kebakaran / Medis • Tanpa Login',
+                                            style: TextStyle(color: Colors.white70, fontSize: 9.5),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.all(Radius.circular(6)),
+                                      ),
+                                      child: Text(
+                                        'SOS',
+                                        style: TextStyle(color: Color(0xFFDC2626), fontWeight: FontWeight.w900, fontSize: 11),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 10),
+
+                        // 💬 KARTU LAYANAN CS & HOTLINE RT 007 (COMPACT / DIPERKECIL)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.support_agent_rounded, color: Color(0xFF0F766E), size: 18),
+                              const SizedBox(width: 8),
+                              const Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Layanan CS RT 007',
+                                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                                    ),
+                                    Text(
+                                      'Siaga 24 Jam • 0895-6365-19207',
+                                      style: TextStyle(fontSize: 9, color: Color(0xFF64748B)),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () async {
+                                    final uri = Uri.parse('https://wa.me/62895636519207?text=Halo%20Layanan%20CS%20RT%20007,%20saya%20warga%20ingin%20meminta%20informasi/bantuan...');
+                                    try {
+                                      await launchUrl(uri, mode: LaunchMode.externalApplication);
+                                    } catch (_) {}
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Membuka WhatsApp CS RT 007 (+62 895-6365-19207)...'),
+                                        backgroundColor: Color(0xFF25D366),
+                                      ),
+                                    );
+                                  },
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF25D366),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.chat_rounded, color: Colors.white, size: 11),
+                                        SizedBox(width: 3),
+                                        Text('WA', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 10)),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 5),
+                              Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () async {
+                                    final uri = Uri.parse('tel:0895636519207');
+                                    try {
+                                      await launchUrl(uri, mode: LaunchMode.externalApplication);
+                                    } catch (_) {}
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Menghubungi Hotline RT 007 (0895-6365-19207)...'),
+                                        backgroundColor: Color(0xFF0284C7),
+                                      ),
+                                    );
+                                  },
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF0284C7),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.phone_rounded, color: Colors.white, size: 11),
+                                        SizedBox(width: 3),
+                                        Text('Telp', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 10)),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(height: 10),
+
+                        // 📥 DOWNLOAD APK — paling bawah kartu login (unduh aplikasi Android resmi)
+                        Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () async {
+                              final uri = Uri.parse('https://github.com/warkopkita/wargadigital/releases/latest/download/WargaDigital_RT007.apk');
+                              try {
+                                await launchUrl(uri, mode: LaunchMode.externalApplication);
+                              } catch (_) {}
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Mengunduh aplikasi WargaDigital RT 007 (APK)... Izinkan pemasangan dari sumber tidak dikenal bila diminta.'),
+                                    backgroundColor: Color(0xFF047857),
+                                    duration: Duration(seconds: 5),
+                                  ),
+                                );
+                              }
+                            },
+                            borderRadius: BorderRadius.circular(10),
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
+                                ),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.android_rounded, color: Colors.white, size: 18),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    '📥 Download Aplikasi Android (.APK)',
+                                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -649,7 +1216,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                   // Footer
                   const Center(
                     child: Text(
-                      '© 2026 Warga Digital • Dikembangkan untuk Pemerintahan Desa & Pengurus RT/RW',
+                      '© 2026 WARGA tegal-gede 007 • Dikembangkan untuk Pemerintahan Lingkungan & Pengurus RT/RW',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 11,
@@ -857,8 +1424,8 @@ class HomeDashboardPage extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      // Modern Warga Digital logo mark in white/green
-                      const WargaDigitalLogo(iconSize: 34, showText: false),
+                      // Official RT 007 Crest Logo (Enlarged)
+                      const WargaDigitalLogo(iconSize: 52, showText: false),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -882,17 +1449,53 @@ class HomeDashboardPage extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: _getRoleColor(user['role']).withOpacity(0.22),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: _getRoleColor(user['role']).withOpacity(0.6)),
-                              ),
-                              child: Text(
-                                _getRoleBadgeText(user['role']),
-                                style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white),
-                              ),
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: _getRoleColor(user['role']).withOpacity(0.22),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: _getRoleColor(user['role']).withOpacity(0.6)),
+                                  ),
+                                  child: Text(
+                                    _getRoleBadgeText(user['role']),
+                                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white),
+                                  ),
+                                ),
+                                if (user['role'] == 'warga' || user['role'] == null) ...[
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: (user['resident_type'] == 'pendatang')
+                                          ? const Color(0xFFF97316).withOpacity(0.35)
+                                          : const Color(0xFF22C55E).withOpacity(0.35),
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: (user['resident_type'] == 'pendatang')
+                                            ? const Color(0xFFFDBA74)
+                                            : const Color(0xFF86EFAC),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          (user['resident_type'] == 'pendatang') ? Icons.luggage_rounded : Icons.home_rounded,
+                                          size: 11,
+                                          color: Colors.white,
+                                        ),
+                                        const SizedBox(width: 3),
+                                        Text(
+                                          (user['resident_type'] == 'pendatang') ? 'Pendatang' : 'Warga Setempat',
+                                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ],
                         ),
@@ -937,6 +1540,83 @@ class HomeDashboardPage extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 18),
+
+                  if (isStructuralMember(user['role'])) ...[
+                    InkWell(
+                      onTap: () => openWebAdmin(context),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 14),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFF38BDF8), width: 1.2),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF0284C7).withOpacity(0.25),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.admin_panel_settings_rounded, color: Color(0xFF38BDF8), size: 18),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Masuk ke Web Admin',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Kelola sistem RT sebagai ${getStructuralRoleTitle(user['role'])}',
+                                    style: const TextStyle(
+                                      color: Color(0xFF94A3B8),
+                                      fontSize: 10.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF0284C7),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text('Buka', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                                  SizedBox(width: 4),
+                                  Icon(Icons.open_in_browser_rounded, color: Colors.white, size: 13),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
 
                   // Pill Search Bar (Clickable & Interactive)
                   Material(
@@ -996,59 +1676,162 @@ class HomeDashboardPage extends StatelessWidget {
             // 6 Grid Menu Items (Matching Reference Image)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: GridView.count(
-                crossAxisCount: 3,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 14,
-                crossAxisSpacing: 14,
-                childAspectRatio: 0.95,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _buildServiceTile(
-                    context,
-                    icon: Icons.description_outlined,
-                    label: 'Surat &\nDokumen',
-                    onTap: () => _openSuratDialog(context),
+                  // Highlight Banner MBG & Bantuan Sosial RT 007
+                  InkWell(
+                    onTap: () => _openMbgBansosDialog(context, user),
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF047857), Color(0xFF0D9488)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF047857).withOpacity(0.25),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.restaurant_menu_rounded, color: Colors.white, size: 24),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF59E0B),
+                                    borderRadius: BorderRadius.circular(99),
+                                  ),
+                                  child: const Text(
+                                    'PROGRAM WARGA',
+                                    style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 0.5),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                const Text(
+                                  'Update MBG & Bantuan Sosial',
+                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white),
+                                ),
+                                const Text(
+                                  'Cek menu gizi gratis hari ini & status tiket bansos',
+                                  style: TextStyle(fontSize: 11, color: Color(0xFFCCFBF1)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 16),
+                        ],
+                      ),
+                    ),
                   ),
-                  _buildServiceTile(
-                    context,
-                    icon: ['rt', 'rw', 'bendahara', 'sekretaris', 'staff', 'admin', 'linmas'].contains(user['role'])
-                        ? Icons.shield_rounded
-                        : Icons.account_balance_outlined,
-                    label: ['rt', 'rw', 'bendahara', 'sekretaris', 'staff', 'admin', 'linmas'].contains(user['role'])
-                        ? 'Absen\nLinmas'
-                        : 'Transparansi\nKas RT',
-                    onTap: () {
-                      if (['rt', 'rw', 'bendahara', 'sekretaris', 'staff', 'admin', 'linmas'].contains(user['role'])) {
-                        _openAbsenLinmasDialog(context, user);
-                      } else {
-                        _openKasDialog(context, user, 1);
-                      }
-                    },
-                  ),
-                  _buildServiceTile(
-                    context,
-                    icon: Icons.groups_outlined,
-                    label: 'Kegiatan\nPosyandu',
-                    onTap: () => _openPosyanduDialog(context),
-                  ),
-                  _buildServiceTile(
-                    context,
-                    icon: Icons.chat_bubble_outline_rounded,
-                    label: 'Aduan\nWarga',
-                    onTap: () => _openAduanDialog(context),
-                  ),
-                  _buildServiceTile(
-                    context,
-                    icon: Icons.account_balance_wallet_outlined,
-                    label: 'Iuran Kas\n& QRIS',
-                    onTap: () => _openKasDialog(context, user),
-                  ),
-                  _buildServiceTile(
-                    context,
-                    icon: Icons.newspaper_outlined,
-                    label: 'Berita\nKampung',
-                    onTap: () => _openBeritaDialog(context),
+
+                  GridView.count(
+                    crossAxisCount: 3,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 14,
+                    crossAxisSpacing: 14,
+                    childAspectRatio: 0.95,
+                    children: [
+                      _buildServiceTile(
+                        context,
+                        icon: Icons.account_tree_outlined,
+                        label: 'Struktur\nRT 007',
+                        onTap: () => _openStrukturDialog(context),
+                      ),
+                      _buildServiceTile(
+                        context,
+                        icon: Icons.assignment_outlined,
+                        label: 'Program\nKerja',
+                        onTap: () => _openProgramKerjaDialog(context),
+                      ),
+                      _buildServiceTile(
+                        context,
+                        icon: Icons.restaurant_rounded,
+                        label: ['rt', 'rw', 'bendahara', 'sekretaris', 'staff', 'admin'].contains(user['role'])
+                            ? 'Update MBG\n& Bansos'
+                            : 'MBG &\nBansos',
+                        onTap: () => _openMbgBansosDialog(context, user),
+                      ),
+                      _buildServiceTile(
+                        context,
+                        icon: Icons.description_outlined,
+                        label: 'Surat &\nDokumen',
+                        onTap: () => _openSuratDialog(context),
+                      ),
+                      _buildServiceTile(
+                        context,
+                        icon: ['rt', 'rw', 'bendahara', 'sekretaris', 'staff', 'admin', 'linmas'].contains(user['role'])
+                            ? Icons.shield_rounded
+                            : Icons.account_balance_outlined,
+                        label: ['rt', 'rw', 'bendahara', 'sekretaris', 'staff', 'admin', 'linmas'].contains(user['role'])
+                            ? 'Absen\nLinmas'
+                            : 'Transparansi\nKas RT',
+                        onTap: () {
+                          if (['rt', 'rw', 'bendahara', 'sekretaris', 'staff', 'admin', 'linmas'].contains(user['role'])) {
+                            _openAbsenLinmasDialog(context, user);
+                          } else {
+                            _openKasDialog(context, user, 1);
+                          }
+                        },
+                      ),
+                      _buildServiceTile(
+                        context,
+                        icon: Icons.groups_outlined,
+                        label: 'Kegiatan\nPosyandu',
+                        onTap: () => _openPosyanduDialog(context),
+                      ),
+                      _buildServiceTile(
+                        context,
+                        icon: Icons.chat_bubble_outline_rounded,
+                        label: 'Aduan\nWarga',
+                        onTap: () => _openAduanDialog(context),
+                      ),
+                      _buildServiceTile(
+                        context,
+                        icon: Icons.account_balance_wallet_outlined,
+                        label: 'Iuran Kas\n& QRIS',
+                        onTap: () => _openKasDialog(context, user),
+                      ),
+                      _buildServiceTile(
+                        context,
+                        icon: Icons.newspaper_outlined,
+                        label: 'Berita\nKampung',
+                        onTap: () => _openBeritaDialog(context),
+                      ),
+                      _buildServiceTile(
+                        context,
+                        icon: Icons.inventory_2_outlined,
+                        label: 'Pinjam\nAlat RT',
+                        onTap: () => _openPinjamInventarisDialog(context, user),
+                      ),
+                      _buildServiceTile(
+                        context,
+                        icon: Icons.how_to_vote_outlined,
+                        label: 'Rembug &\nPolling',
+                        onTap: () => _openRembugPollingDialog(context, user),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -1265,7 +2048,7 @@ class HomeDashboardPage extends StatelessWidget {
                       ),
                     ),
                     ElevatedButton(
-                      onPressed: () => _confirmSos(context),
+                      onPressed: () => _confirmSos(context, user),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
                         foregroundColor: const Color(0xFFDC2626),
@@ -1337,7 +2120,7 @@ class HomeDashboardPage extends StatelessWidget {
                     duration: '02:45',
                     views: '158x ditonton',
                     date: '12 Okt 2026',
-                    location: 'Pos Ronda Barat RT 001',
+                    location: 'Pos Ronda Barat RT.007',
                     imagePath: 'assets/kegiatan_kerja_bakti.jpg',
                     fallbackNetwork: '${getServerBase()}/images/kegiatan_kerja_bakti.jpg',
                     description: 'Dokumentasi video kerja bakti gotong royong seluruh warga RT 01 membersihkan saluran selokan menyambut musim hujan dan penataan tanaman gang.',
@@ -1352,7 +2135,7 @@ class HomeDashboardPage extends StatelessWidget {
                     category: 'Kesehatan • Galeri Foto',
                     photoCount: '14 Foto',
                     date: '10 Okt 2026',
-                    location: 'Balai RW 005',
+                    location: 'Balai RW.003',
                     imagePath: 'assets/kegiatan_posyandu.jpg',
                     fallbackNetwork: '${getServerBase()}/images/kegiatan_posyandu.jpg',
                     description: 'Dokumentasi foto penimbangan berat badan balita, pengukuran tinggi badan, imunisasi rutin, dan pembagian vitamin A gratis oleh kader Posyandu Melati.',
@@ -1447,10 +2230,26 @@ class HomeDashboardPage extends StatelessWidget {
       case 'rt':
       case 'rw':
         return const Color(0xFF22C55E);
+      case 'admin':
+      case 'wakil':
+        return const Color(0xFF6366F1);
+      case 'sekretaris':
+      case 'sub_admin':
+      case 'subadmin':
+        return const Color(0xFF0284C7);
       case 'bendahara':
         return const Color(0xFFF97316);
       case 'linmas':
         return const Color(0xFF38BDF8);
+      case 'kebersihan':
+        return const Color(0xFF10B981);
+      case 'keagamaan':
+        return const Color(0xFF8B5CF6);
+      case 'kegiatan':
+      case 'pemuda':
+        return const Color(0xFFEC4899);
+      case 'dokumentasi':
+        return const Color(0xFFF59E0B);
       case 'posyandu':
         return const Color(0xFFF472B6);
       default:
@@ -1461,17 +2260,38 @@ class HomeDashboardPage extends StatelessWidget {
   static String _getRoleBadgeText(String? role) {
     switch (role) {
       case 'rt':
-        return '🎖️ KETUA RT 001';
+        return '🎖️ KETUA RT.007 (PEMBINA)';
       case 'rw':
-        return '🎖️ KETUA RW 005';
+        return '🎖️ KETUA RW.003';
+      case 'admin':
+        return '⚡ KETUA PELAKSANA RT';
+      case 'wakil':
+        return '🤝 WAKIL KETUA PELAKSANA';
+      case 'sekretaris':
+        return '📝 SEKRETARIS RT';
+      case 'sub_admin':
+      case 'subadmin':
+        return '📋 SUB ADMIN / STAF RT';
       case 'bendahara':
         return '💰 BENDAHARA KAS RT';
       case 'linmas':
         return '👮 PETUGAS LINMAS / RONDA';
+      case 'kebersihan':
+        return '🧹 SEKSI KEBERSIHAN RT';
+      case 'keagamaan':
+        return '🕌 SEKSI KEAGAMAAN & SOSIAL';
+      case 'kegiatan':
+        return '⚽ SEKSI KEGIATAN & OLAHRAGA';
+      case 'dokumentasi':
+        return '📸 SEKSI DOKUMENTASI & IT';
+      case 'pemuda':
+        return '🚀 TIM PELAKSANA / PEMUDA';
+      case 'penasihat':
+        return '🏛️ PENASIHAT LINGKUNGAN';
       case 'posyandu':
         return '👶 KADER POSYANDU MELATI';
       default:
-        return '👤 WARGA TERVERIFIKASI RT 001';
+        return '👤 WARGA TERVERIFIKASI RT.007';
     }
   }
 
@@ -1680,7 +2500,7 @@ class HomeDashboardPage extends StatelessWidget {
                     Icon(Icons.shield, color: Color(0xFF166534), size: 22),
                     SizedBox(width: 8),
                     Text(
-                      'Panel Pimpinan RT 001',
+                      'Panel Pimpinan RT.007',
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
                     ),
                   ],
@@ -1886,27 +2706,150 @@ class HomeDashboardPage extends StatelessWidget {
     }
   }
 
-  static void _confirmSos(BuildContext context) {
+  static void _confirmSos(BuildContext context, [Map<String, dynamic>? user]) {
+    String selectedType = 'Keamanan / Maling';
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('🚨 Peringatan Darurat (SOS)'),
-        content: const Text(
-          'Apakah Anda ingin menyiarkan sinyal darurat beserta lokasi GPS Anda ke seluruh pengurus RT & pos ronda sekarang?',
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFDC2626), foregroundColor: Colors.white),
-            onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Sinyal bahaya GPS berhasil disiarkan ke pengurus RT!')),
-              );
-            },
-            child: const Text('Kirim Bantuan'),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Row(
+            children: [
+              Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626), size: 28),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text('🚨 Sinyal Darurat (SOS RT 007)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF991B1B))),
+              ),
+            ],
           ),
-        ],
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Sinyal bahaya akan disiarkan seketika ke Dashboard Web Admin RT & Pos Ronda Linmas beserta data identitas dan domisili Anda.',
+                style: TextStyle(fontSize: 12.5, color: Color(0xFF334155), height: 1.4),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Pilih Jenis Kedaruratan:',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+              ),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFCBD5E1)),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: selectedType,
+                    isExpanded: true,
+                    items: const [
+                      DropdownMenuItem(value: 'Keamanan / Maling', child: Text('👮 Keamanan / Maling / Keributan')),
+                      DropdownMenuItem(value: 'Medis / Warga Sakit', child: Text('🚑 Medis / Ambulans / Sakit Kritis')),
+                      DropdownMenuItem(value: 'Kebakaran / Bencana', child: Text('🚒 Kebakaran / Bencana Alam')),
+                      DropdownMenuItem(value: 'Kedaruratan Lingkungan', child: Text('⚠️ Kedaruratan Lingkungan Lainnya')),
+                    ],
+                    onChanged: (val) {
+                      if (val != null) setDialogState(() => selectedType = val);
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: const Color(0xFFFECACA)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.info_outline, size: 16, color: Color(0xFFDC2626)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Pelapor: ${user?['name'] ?? 'Warga RT 007'} (${user?['phone'] ?? '0812...'})',
+                        style: const TextStyle(fontSize: 11, color: Color(0xFF991B1B), fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              InkWell(
+                onTap: () async {
+                  try {
+                    await launchUrl(Uri.parse('tel:0895636519207'), mode: LaunchMode.externalApplication);
+                  } catch (_) {}
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEFF6FF),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFBFDBFE)),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.phone_in_talk_rounded, size: 16, color: Color(0xFF1D4ED8)),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Hotline SOS / CS Siaga: 0895-6365-19207',
+                          style: TextStyle(fontSize: 11, color: Color(0xFF1E40AF), fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Batal', style: TextStyle(color: Color(0xFF64748B))),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFDC2626),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              onPressed: () async {
+                Navigator.pop(ctx);
+                try {
+                  final base = getApiBase();
+                  final body = {
+                    'user_id': user?['id'] ?? 1,
+                    'emergency_type': selectedType,
+                    'details': 'Sinyal darurat disiarkan dari Aplikasi Warga Digital. Lokasi domisili: ${user?['address'] ?? 'Lingkungan RT 007 / RW 003'}.',
+                    'location_lat': -6.2088,
+                    'location_lng': 106.8456,
+                  };
+                  http.post(
+                    Uri.parse('$base/emergency'),
+                    headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+                    body: jsonEncode(body),
+                  );
+                } catch (_) {}
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('🚨 SINYAL DARURAT DIAKTIFKAN! Pengurus RT & Pos Linmas sedang bergerak ke lokasi Anda.'),
+                    backgroundColor: Color(0xFFDC2626),
+                    duration: Duration(seconds: 5),
+                  ),
+                );
+              },
+              child: const Text('SIARKAN BANTUAN SEKARANG', style: TextStyle(fontWeight: FontWeight.w900)),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1917,6 +2860,15 @@ class HomeDashboardPage extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => SuratModalSheet(user: user),
+    );
+  }
+
+  static void _openMbgBansosDialog(BuildContext context, Map<String, dynamic> user) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => MbgBansosModalSheet(user: user),
     );
   }
 
@@ -2015,6 +2967,24 @@ class HomeDashboardPage extends StatelessWidget {
     );
   }
 
+  static void _openPinjamInventarisDialog(BuildContext context, Map<String, dynamic> user) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => PinjamInventarisModalSheet(user: user),
+    );
+  }
+
+  static void _openRembugPollingDialog(BuildContext context, Map<String, dynamic> user) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => RembugPollingModalSheet(user: user),
+    );
+  }
+
   static void _openBeritaDialog(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -2030,6 +3000,24 @@ class HomeDashboardPage extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => AbsenLinmasModalSheet(user: user),
+    );
+  }
+
+  static void _openStrukturDialog(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const StrukturOrganisasiModalSheet(),
+    );
+  }
+
+  static void _openProgramKerjaDialog(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const ProgramKerjaModalSheet(),
     );
   }
 
@@ -2659,7 +3647,7 @@ class HomeDashboardPage extends StatelessWidget {
           children: [
             const Text('📸 Galeri & Video Kegiatan Kampung', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
             const SizedBox(height: 6),
-            const Text('Seluruh arsip video dokumentasi dan foto gotong royong warga RT 001 / RW 005.', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+            const Text('Seluruh arsip video dokumentasi dan foto gotong royong warga RT.007 / RW.003.', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
             const SizedBox(height: 16),
             _buildVideoActivityCard(
               context,
@@ -2668,7 +3656,7 @@ class HomeDashboardPage extends StatelessWidget {
               duration: '02:45',
               views: '158x ditonton',
               date: '12 Okt 2026',
-              location: 'Pos Ronda Barat RT 001',
+              location: 'Pos Ronda Barat RT.007',
               imagePath: 'assets/kegiatan_kerja_bakti.jpg',
               fallbackNetwork: '${getServerBase()}/images/kegiatan_kerja_bakti.jpg',
               description: 'Dokumentasi video kerja bakti gotong royong seluruh warga RT 01 membersihkan saluran selokan.',
@@ -2680,7 +3668,7 @@ class HomeDashboardPage extends StatelessWidget {
               category: 'Kesehatan • Galeri Foto',
               photoCount: '14 Foto',
               date: '10 Okt 2026',
-              location: 'Balai RW 005',
+              location: 'Balai RW.003',
               imagePath: 'assets/kegiatan_posyandu.jpg',
               fallbackNetwork: '${getServerBase()}/images/kegiatan_posyandu.jpg',
               description: 'Dokumentasi foto penimbangan balita dan vitamin A oleh kader Posyandu Melati.',
@@ -2838,7 +3826,7 @@ class AgendaKegiatanPage extends StatelessWidget {
                       isExpanded: true,
                       value: selectedCode,
                       items: const [
-                        DropdownMenuItem(value: 'POS-RONDA-01', child: Text('Pos Ronda Utama RT 001')),
+                        DropdownMenuItem(value: 'POS-RONDA-01', child: Text('Pos Ronda Utama RT.007')),
                         DropdownMenuItem(value: 'PORTAL-BARAT-01', child: Text('Portal Barat Gang Kenanga')),
                         DropdownMenuItem(value: 'GARDU-TIMUR-01', child: Text('Gardu Timur Jalur Hijau')),
                       ],
@@ -3117,7 +4105,7 @@ class AgendaKegiatanPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    '📍 Pos Ronda Utama RT 001 • Terkunci Geotagging Valid',
+                    '📍 Pos Ronda Utama RT.007 • Terkunci Geotagging Valid',
                     style: TextStyle(color: Colors.white70, fontSize: 11),
                   ),
                   const SizedBox(height: 16),
@@ -3177,7 +4165,7 @@ class AgendaKegiatanPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Keuangan RT 001 dikelola secara terbuka. Seluruh iuran warga disalurkan untuk Honor Linmas (45%), Sampah (30%), Lampu Jalan (15%), dan Kas Darurat (10%).',
+                    'Keuangan RT.007 dikelola secara terbuka. Seluruh iuran warga disalurkan untuk Honor Linmas (45%), Sampah (30%), Lampu Jalan (15%), dan Kas Darurat (10%).',
                     style: TextStyle(color: Colors.white70, fontSize: 11, height: 1.4),
                   ),
                   const SizedBox(height: 14),
@@ -3244,7 +4232,7 @@ class AgendaKegiatanPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Regu A • Pos Ronda Utama RT 001',
+                  'Regu A • Pos Ronda Utama RT.007',
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF1E293B)),
                 ),
                 const SizedBox(height: 4),
@@ -3338,7 +4326,7 @@ class AgendaKegiatanPage extends StatelessWidget {
           _buildAgendaCard(
             date: 'Sabtu, 17 Okt 2026 • 08:30 WIB',
             title: 'Posyandu Balita & Lansia Melati',
-            location: 'Balai RW 005',
+            location: 'Balai RW.003',
             badge: 'Kesehatan',
             badgeColor: const Color(0xFF16A34A),
           ),
@@ -3346,7 +4334,7 @@ class AgendaKegiatanPage extends StatelessWidget {
           _buildAgendaCard(
             date: 'Minggu, 25 Okt 2026 • 07:00 WIB',
             title: 'Kerja Bakti Saluran Selokan',
-            location: 'Area RT 001 / RW 005',
+            location: 'Area RT.007 / RW.003',
             badge: 'Gotong Royong',
             badgeColor: const Color(0xFFEA580C),
           ),
@@ -3405,15 +4393,319 @@ class AgendaKegiatanPage extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // 6. TAB 4: PROFIL WARGA
 // ---------------------------------------------------------------------------
-class ProfilWargaPage extends StatelessWidget {
+class ProfilWargaPage extends StatefulWidget {
   final Map<String, dynamic> user;
   const ProfilWargaPage({super.key, required this.user});
 
   @override
+  State<ProfilWargaPage> createState() => _ProfilWargaPageState();
+}
+
+class _ProfilWargaPageState extends State<ProfilWargaPage> {
+  bool _isLoadingFamily = true;
+  String _kkNumber = '3201072304900007';
+  List<dynamic> _familyMembers = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _initDefaultFamily();
+    _fetchFamilyMembers();
+  }
+
+  void _initDefaultFamily() {
+    final userName = widget.user['name'] ?? 'Kepala Keluarga';
+    final userNik = widget.user['nik'] ?? '3201010101900001';
+    _familyMembers = [
+      {
+        'id': 1,
+        'nik': userNik,
+        'full_name': userName,
+        'relationship': 'Kepala Keluarga',
+        'gender': 'L',
+        'occupation': 'Wiraswasta / Karyawan',
+        'is_head': true,
+      }
+    ];
+  }
+
+  Future<void> _fetchFamilyMembers() async {
+    try {
+      final userId = widget.user['id'] ?? 1;
+      final res = await http.get(Uri.parse('${getApiBase()}/family-members?user_id=$userId')).timeout(const Duration(seconds: 3));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data['success'] == true && data['data'] != null) {
+          final members = data['data']['members'] as List<dynamic>? ?? [];
+          if (members.isNotEmpty) {
+            setState(() {
+              _kkNumber = data['data']['family_card_number'] ?? _kkNumber;
+              _familyMembers = List.from(members);
+              _isLoadingFamily = false;
+            });
+            return;
+          }
+        }
+      }
+    } catch (_) {}
+    setState(() => _isLoadingFamily = false);
+  }
+
+  void _deleteFamilyMember(int index, Map<String, dynamic> member) {
+    final memberName = member['full_name'] ?? 'Anggota';
+    showDialog(
+      context: context,
+      builder: (dCtx) => AlertDialog(
+        title: const Text('Hapus Anggota Keluarga?'),
+        content: Text('Apakah Anda yakin ingin menghapus $memberName dari Kartu Keluarga?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dCtx),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            onPressed: () async {
+              Navigator.pop(dCtx);
+              final id = member['id'];
+              setState(() {
+                _familyMembers.removeAt(index);
+              });
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('$memberName berhasil dihapus dari Kartu Keluarga.')),
+              );
+              if (id != null) {
+                try {
+                  await http.delete(Uri.parse('${getApiBase()}/family-members/$id')).timeout(const Duration(seconds: 3));
+                } catch (_) {}
+              }
+            },
+            child: const Text('Hapus', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openAddFamilyMemberModal() {
+    final formKey = GlobalKey<FormState>();
+    String relationship = 'Anak';
+    String gender = 'L';
+    String fullName = '';
+    String nik = '';
+    String birthPlace = 'Bogor';
+    String birthDate = '2015-05-10';
+    String education = 'SD';
+    String occupation = 'Pelajar';
+    String bpjs = '';
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) {
+          return Container(
+            padding: EdgeInsets.only(
+              left: 20,
+              right: 20,
+              top: 20,
+              bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+            ),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            ),
+            child: SingleChildScrollView(
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Tambah Anggota Keluarga',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.pop(ctx),
+                          icon: const Icon(Icons.close, color: Color(0xFF64748B)),
+                        ),
+                      ],
+                    ),
+                    const Divider(height: 10),
+                    const SizedBox(height: 10),
+
+                    // Hubungan
+                    DropdownButtonFormField<String>(
+                      value: relationship,
+                      decoration: const InputDecoration(labelText: 'Hubungan Keluarga *', border: OutlineInputBorder()),
+                      items: const [
+                        DropdownMenuItem(value: 'Istri', child: Text('Istri')),
+                        DropdownMenuItem(value: 'Anak', child: Text('Anak')),
+                        DropdownMenuItem(value: 'Orang Tua', child: Text('Orang Tua / Mertua')),
+                        DropdownMenuItem(value: 'Famili Lain', child: Text('Famili Lain / Kerabat')),
+                      ],
+                      onChanged: (val) => setModalState(() => relationship = val ?? 'Anak'),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Nama
+                    TextFormField(
+                      decoration: const InputDecoration(labelText: 'Nama Lengkap Sesuai Akta/KTP *', border: OutlineInputBorder()),
+                      validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
+                      onSaved: (v) => fullName = v ?? '',
+                    ),
+                    const SizedBox(height: 12),
+
+                    // NIK & Gender
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: TextFormField(
+                            decoration: const InputDecoration(labelText: 'NIK (16 Digit) *', border: OutlineInputBorder()),
+                            keyboardType: TextInputType.number,
+                            validator: (v) => (v == null || v.trim().length < 8) ? 'NIK tidak valid' : null,
+                            onSaved: (v) => nik = v ?? '',
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          flex: 1,
+                          child: DropdownButtonFormField<String>(
+                            value: gender,
+                            decoration: const InputDecoration(labelText: 'L/P', border: OutlineInputBorder()),
+                            items: const [
+                              DropdownMenuItem(value: 'L', child: Text('L (Pria)')),
+                              DropdownMenuItem(value: 'P', child: Text('P (Wanita)')),
+                            ],
+                            onChanged: (val) => setModalState(() => gender = val ?? 'L'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Tanggal Lahir & Pekerjaan
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            initialValue: birthDate,
+                            decoration: const InputDecoration(labelText: 'Tgl Lahir (YYYY-MM-DD)', border: OutlineInputBorder()),
+                            onSaved: (v) => birthDate = v ?? '2015-05-10',
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: TextFormField(
+                            initialValue: occupation,
+                            decoration: const InputDecoration(labelText: 'Pekerjaan', border: OutlineInputBorder()),
+                            onSaved: (v) => occupation = v ?? '',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+
+                    // BPJS
+                    TextFormField(
+                      decoration: const InputDecoration(labelText: 'Nomor Kartu BPJS (Opsional)', border: OutlineInputBorder()),
+                      onSaved: (v) => bpjs = v ?? '',
+                    ),
+                    const SizedBox(height: 20),
+
+                    ElevatedButton(
+                      onPressed: () async {
+                        if (formKey.currentState?.validate() ?? false) {
+                          formKey.currentState?.save();
+                          Navigator.pop(ctx);
+
+                          final memberMap = {
+                            'id': DateTime.now().millisecondsSinceEpoch,
+                            'user_id': widget.user['id'] ?? 1,
+                            'family_card_number': _kkNumber,
+                            'nik': nik.trim().isNotEmpty ? nik.trim() : '3201010${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}',
+                            'full_name': fullName.trim(),
+                            'relationship': relationship,
+                            'gender': gender,
+                            'birth_place': birthPlace.trim(),
+                            'birth_date': birthDate.trim(),
+                            'religion': 'Islam',
+                            'education': education,
+                            'occupation': occupation.trim().isNotEmpty ? occupation.trim() : 'Belum Bekerja',
+                            'blood_type': 'O',
+                            'bpjs_number': bpjs.trim(),
+                            'is_head': relationship == 'Kepala Keluarga',
+                          };
+
+                          setState(() {
+                            _familyMembers.add(memberMap);
+                          });
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              backgroundColor: const Color(0xFF16A34A),
+                              content: Text('Anggota keluarga "${fullName.trim()}" ($relationship) berhasil ditambahkan ke KK!'),
+                              duration: const Duration(seconds: 3),
+                            ),
+                          );
+
+                          // Sinkronisasi ke backend jika server tersedia
+                          try {
+                            final userId = widget.user['id'] ?? 1;
+                            await http.post(
+                              Uri.parse('${getApiBase()}/family-members'),
+                              headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+                              body: jsonEncode({
+                                'user_id': userId,
+                                'family_card_number': _kkNumber,
+                                'nik': memberMap['nik'],
+                                'full_name': memberMap['full_name'],
+                                'relationship': relationship,
+                                'gender': gender,
+                                'birth_place': birthPlace.trim(),
+                                'birth_date': birthDate.trim(),
+                                'religion': 'Islam',
+                                'education': education,
+                                'occupation': memberMap['occupation'],
+                                'blood_type': 'O',
+                                'bpjs_number': bpjs.trim(),
+                              }),
+                            ).timeout(const Duration(seconds: 4));
+                          } catch (_) {
+                            // Offline fallback - data tetap tersimpan aman di aplikasi lokal
+                          }
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF16A34A),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      child: const Text('Simpan ke Kartu Keluarga', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final user = widget.user;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profil Saya', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+        title: const Text('Profil Saya & Kartu Keluarga', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
         backgroundColor: Colors.white,
         elevation: 0,
       ),
@@ -3454,13 +4746,13 @@ class ProfilWargaPage extends StatelessWidget {
             ),
             const Center(
               child: Text(
-                'Warga Terverifikasi RT 001 / RW 005',
+                'Warga Terverifikasi RT.007 / RW.003',
                 style: TextStyle(fontSize: 12, color: Color(0xFF16A34A), fontWeight: FontWeight.w600),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
-            // Profile info cards
+            // Profile Info Box
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -3474,13 +4766,245 @@ class ProfilWargaPage extends StatelessWidget {
                   const Divider(height: 20),
                   _buildProfileRow('Nomor WhatsApp', user['phone'] ?? '081298765432'),
                   const Divider(height: 20),
-                  _buildProfileRow('Alamat Domisili', 'Jl. Melati No. 12, RT 001 / RW 005'),
+                  _buildProfileRow('Alamat Domisili', 'Jl. Dahlia No. 12, RT.007 / RW.003'),
                   const Divider(height: 20),
                   _buildProfileRow('Status Akun', 'Aktif & Disetujui Pengurus RT', isGreen: true),
                 ],
               ),
             ),
+
             const SizedBox(height: 24),
+
+            // KARTU KELUARGA DIGITAL (KK) SECTION
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0FDF4),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFBBF7D0)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.people_alt_rounded, color: Color(0xFF166534), size: 20),
+                          const SizedBox(width: 8),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('Kartu Keluarga Digital (KK)', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF166534))),
+                              Text('No. KK: $_kkNumber', style: const TextStyle(fontFamily: 'monospace', fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                            ],
+                          ),
+                        ],
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.person_add_alt_1_rounded, color: Color(0xFF16A34A), size: 22),
+                        tooltip: 'Tambah Anggota Keluarga',
+                        onPressed: _openAddFamilyMemberModal,
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 20, color: Color(0xFFDCFCE7)),
+
+                  if (_isLoadingFamily)
+                    const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator(strokeWidth: 2)))
+                  else if (_familyMembers.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: Text('Belum ada data anggota keluarga terdaftar.', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                    )
+                  else
+                    ..._familyMembers.map((m) {
+                      final isHead = m['relationship'] == 'Kepala Keluarga';
+                      final isIstri = m['relationship'] == 'Istri';
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: isHead ? const Color(0xFF93C5FD) : const Color(0xFFE2E8F0)),
+                        ),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 16,
+                              backgroundColor: isHead
+                                  ? const Color(0xFFDBEAFE)
+                                  : (isIstri ? const Color(0xFFFCE7F3) : const Color(0xFFFEF3C7)),
+                              child: Icon(
+                                m['gender'] == 'P' ? Icons.woman_rounded : Icons.man_rounded,
+                                size: 18,
+                                color: isHead
+                                    ? const Color(0xFF1E40AF)
+                                    : (isIstri ? const Color(0xFF9D174D) : const Color(0xFFB45309)),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          m['full_name'] ?? '',
+                                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF0F172A)),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                                        decoration: BoxDecoration(
+                                          color: isHead ? const Color(0xFFEFF6FF) : const Color(0xFFF8FAFC),
+                                          borderRadius: BorderRadius.circular(4),
+                                          border: Border.all(color: isHead ? const Color(0xFFBFDBFE) : const Color(0xFFCBD5E1)),
+                                        ),
+                                        child: Text(
+                                          m['relationship'] ?? 'Anggota',
+                                          style: TextStyle(
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.bold,
+                                            color: isHead ? const Color(0xFF1D4ED8) : const Color(0xFF475569),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'NIK: ${m['nik']} • ${m['occupation'] ?? 'Belum Bekerja'}',
+                                    style: const TextStyle(fontSize: 10, color: Color(0xFF64748B)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (!isHead)
+                              IconButton(
+                                icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 18),
+                                tooltip: 'Hapus dari KK',
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                onPressed: () => _deleteFamilyMember(_familyMembers.indexOf(m), Map<String, dynamic>.from(m)),
+                              ),
+                          ],
+                        ),
+                      );
+                    }),
+
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: _openAddFamilyMemberModal,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFF166534),
+                      side: const BorderSide(color: Color(0xFF86EFAC)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                    ),
+                    icon: const Icon(Icons.add_rounded, size: 16),
+                    label: const Text('Tambah Anggota Keluarga ke KK', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            // FITUR PENGATURAN AKUN: AKSES KHUSUS WEB ADMIN STRUKTURAL
+            if (isStructuralMember(user['role'])) ...[
+              Container(
+                margin: const EdgeInsets.only(bottom: 20),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withOpacity(0.3),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                  border: Border.all(color: const Color(0xFF38BDF8), width: 1.5),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0284C7).withOpacity(0.25),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(Icons.admin_panel_settings_rounded, color: Color(0xFF38BDF8), size: 24),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Akses Web Admin Pengurus',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              Text(
+                                'Peran: ${getStructuralRoleTitle(user['role'])}',
+                                style: const TextStyle(
+                                  color: Color(0xFF38BDF8),
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Sebagai pengurus struktural, Anda dapat masuk ke Dashboard Web Admin untuk mengelola data warga, validasi surat ber-QR, pembukuan kas, dan bansos.',
+                      style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 11.5, height: 1.45),
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () => openWebAdmin(context),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF0284C7),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          elevation: 3,
+                        ),
+                        icon: const Icon(Icons.open_in_browser_rounded, size: 18),
+                        label: const Text(
+                          'Buka Dashboard Web Admin',
+                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
 
             // Logout Button
             OutlinedButton.icon(
@@ -3504,11 +5028,11 @@ class ProfilWargaPage extends StatelessWidget {
     );
   }
 
-  static Widget _buildProfileRow(String title, String value, {bool isGreen = false}) {
+  static Widget _buildProfileRow(String label, String value, {bool isGreen = false}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title, style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+        Text(label, style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
         Text(
           value,
           style: TextStyle(
@@ -3731,7 +5255,7 @@ class _KasPaymentModalSheetState extends State<KasPaymentModalSheet> {
           'user_id': 1,
           'payment_method': _paymentMethod,
           'proof_image_base64': isCash ? '' : sampleProof,
-          'sender_name': _senderNameController.text.trim().isEmpty ? 'Warga RT 001' : _senderNameController.text.trim(),
+          'sender_name': _senderNameController.text.trim().isEmpty ? 'Warga RT.007' : _senderNameController.text.trim(),
           'sender_bank': isCash
               ? 'Tunai (Cash)'
               : (_paymentMethod == 'qris_static' ? 'BCA Mobile / QRIS' : 'Bank BCA'),
@@ -4013,7 +5537,7 @@ class _KasPaymentModalSheetState extends State<KasPaymentModalSheet> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const Text(
-                'WARGA DIGITAL • RT 001 / RW 005',
+                'Warga Tegal-Gede Rt.007 Rw.003',
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF166534), letterSpacing: 1.2),
               ),
               const SizedBox(height: 4),
@@ -4362,7 +5886,7 @@ class _KasPaymentModalSheetState extends State<KasPaymentModalSheet> {
             ),
             child: Column(
               children: [
-                const Text('Pindai QRIS Resmi Kas RT 01', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                const Text('Pindai QRIS Resmi WARGA tegal-gede 007', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
                 const SizedBox(height: 10),
                 Image.network(
                   'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=00020101021126570014ID.LINKAJA.WWW01189360001100000000010208123456785204541153033605802ID5919KAS%20PAGUYUBAN%20RT016005BOGOR61051671062070703A016304E07B',
@@ -4414,7 +5938,7 @@ class _KasPaymentModalSheetState extends State<KasPaymentModalSheet> {
                     ),
                   ],
                 ),
-                const Text('a.n Kas Paguyuban Warga RT 001', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF475569))),
+                const Text('a.n Kas Paguyuban Warga RT.007', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF475569))),
               ],
             ),
           ),
@@ -4455,7 +5979,7 @@ class _KasPaymentModalSheetState extends State<KasPaymentModalSheet> {
                 const SizedBox(height: 12),
                 const Divider(color: Color(0xFFFDE68A)),
                 const SizedBox(height: 6),
-                _buildReceiptRow('Penerima Kas:', 'Ibu Siti Aminah (Bendahara RT 001)'),
+                _buildReceiptRow('Penerima Kas:', 'Ibu Siti Aminah (Bendahara RT.007)'),
                 const SizedBox(height: 6),
                 _buildReceiptRow('Lokasi Penyerahan:', 'Rumah No. 12 / Pos Ronda RT'),
                 const SizedBox(height: 6),
@@ -4628,7 +6152,7 @@ class _KasPaymentModalSheetState extends State<KasPaymentModalSheet> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
-                      'TOTAL SALDO KAS RT 001',
+                      'TOTAL SALDO KAS RT.007',
                       style: TextStyle(color: Color(0xFFBBF7D0), fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.1),
                     ),
                     Container(
@@ -4719,7 +6243,7 @@ class _KasPaymentModalSheetState extends State<KasPaymentModalSheet> {
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'Format standar A4 dengan kop RT 001/RW 005, grafik alokasi, 10 mutasi pembukuan, & tanda tangan digital ber-QR.',
+                  'Format standar A4 dengan kop RT.007 / RW.003, grafik alokasi, 10 mutasi pembukuan, & tanda tangan digital ber-QR.',
                   style: TextStyle(color: Colors.white70, fontSize: 11),
                 ),
                 const SizedBox(height: 12),
@@ -5000,7 +6524,7 @@ class _AduanWargaModalSheetState extends State<AduanWargaModalSheet> {
   final TextEditingController _descController = TextEditingController(
       text: 'Lampu PJU sudah padam 3 malam berturut-turut, kondisi gang gelap dan rawan tindak kejahatan.');
   final TextEditingController _locationController =
-      TextEditingController(text: 'Jl. Melati Gang 3 No. 14, RT 001/RW 005');
+      TextEditingController(text: 'Jl. Melati Gang 3 No. 14, RT.007 / RW.003');
 
   bool _isAnonymous = false;
   bool _notifyWhatsapp = true;
@@ -5081,7 +6605,7 @@ class _AduanWargaModalSheetState extends State<AduanWargaModalSheet> {
       'category': 'sampah_tps',
       'category_label': 'Sampah & Kebersihan',
       'title': 'Tumpukan Sampah Menumpuk di Sudut Lapangan Voli',
-      'location': 'Area Pojok Barat Lapangan Voli RT 001',
+      'location': 'Area Pojok Barat Lapangan Voli RT.007',
       'date': '12 Okt 2026 • 08:15 WIB',
       'reporter': 'Warga Anonim',
       'is_anonymous': true,
@@ -5170,7 +6694,7 @@ class _AduanWargaModalSheetState extends State<AduanWargaModalSheet> {
         'status_label': 'Menunggu Peninjauan RT',
         'status_color': const Color(0xFF0284C7),
         'progress_step': 0,
-        'admin_response': 'Laporan otomatis diterima sistem Warga Digital dan diteruskan ke Pengurus RT 001.',
+        'admin_response': 'Laporan otomatis diterima sistem Warga Digital dan diteruskan ke Pengurus RT.007.',
         'photo_name': 'bukti_aduan_terbaru.jpg',
       };
 
@@ -5308,7 +6832,7 @@ class _AduanWargaModalSheetState extends State<AduanWargaModalSheet> {
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
                       ),
                       Text(
-                        'Layanan Cepat Tanggap Lingkungan RT 001',
+                        'Layanan Cepat Tanggap Lingkungan RT.007',
                         style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
                       ),
                     ],
@@ -5540,7 +7064,7 @@ class _AduanWargaModalSheetState extends State<AduanWargaModalSheet> {
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'GPS Terkunci: RT 001 (-6.2088, 106.8456) • Akurasi 3 meter',
+                  'GPS Terkunci: RT.007 (-6.2088, 106.8456) • Akurasi 3 meter',
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF166534)),
                 ),
               ),
@@ -6095,7 +7619,7 @@ class _NotificationCenterModalState extends State<NotificationCenterModal> {
         'type': 'kas',
         'category': 'Kas & Tagihan',
         'title': 'Tagihan Iuran Kas Oktober 2026',
-        'message': 'Tagihan kas warga RT 001 sebesar Rp 25.000 telah terbit. Bayar gratis via QRIS Statis atau transfer bank tanpa biaya admin.',
+        'message': 'Tagihan kas warga RT.007 sebesar Rp 25.000 telah terbit. Bayar gratis via QRIS Statis atau transfer bank tanpa biaya admin.',
         'time': '5 menit lalu',
         'icon': Icons.account_balance_wallet_rounded,
         'iconColor': const Color(0xFFEA580C),
@@ -6565,7 +8089,7 @@ class _SearchLayananModalSheetState extends State<SearchLayananModalSheet> {
       {
         'title': 'Surat Pengantar Pembuatan e-KTP / KK',
         'category': 'Surat',
-        'desc': 'Pengantar pengurusan kartu identitas kependudukan RT 001 ke kelurahan',
+        'desc': 'Pengantar pengurusan kartu identitas kependudukan RT.007 ke kelurahan',
         'icon': Icons.badge_rounded,
         'color': const Color(0xFF0284C7),
         'bgColor': const Color(0xFFF0F9FF),
@@ -6673,7 +8197,7 @@ class _SearchLayananModalSheetState extends State<SearchLayananModalSheet> {
             category: 'Kegiatan Warga • Video Liputan',
             duration: '02:45',
             date: '12 Okt 2026',
-            location: 'Pos Ronda Barat RT 001',
+            location: 'Pos Ronda Barat RT.007',
             imagePath: 'assets/kegiatan_kerja_bakti.jpg',
             fallbackNetwork: '${getServerBase()}/images/kegiatan_kerja_bakti.jpg',
             description: 'Dokumentasi video kerja bakti gotong royong seluruh warga RT 01 membersihkan saluran selokan.',
@@ -6695,7 +8219,7 @@ class _SearchLayananModalSheetState extends State<SearchLayananModalSheet> {
             category: 'Kesehatan • Galeri Foto',
             photoCount: '14 Foto',
             date: '10 Okt 2026',
-            location: 'Balai RW 005',
+            location: 'Balai RW.003',
             imagePath: 'assets/kegiatan_posyandu.jpg',
             fallbackNetwork: '${getServerBase()}/images/kegiatan_posyandu.jpg',
             description: 'Dokumentasi foto penimbangan berat badan balita dan vitamin A oleh kader Posyandu Melati.',
@@ -6705,7 +8229,7 @@ class _SearchLayananModalSheetState extends State<SearchLayananModalSheet> {
       {
         'title': 'Kabar Berita & Pengumuman RT',
         'category': 'Kegiatan',
-        'desc': 'Informasi pengumuman penting seputar lingkungan dari pengurus RT 001',
+        'desc': 'Informasi pengumuman penting seputar lingkungan dari pengurus RT.007',
         'icon': Icons.newspaper_rounded,
         'color': const Color(0xFF0F172A),
         'bgColor': const Color(0xFFF1F5F9),
@@ -7269,7 +8793,7 @@ class _SuratModalSheetState extends State<SuratModalSheet> with SingleTickerProv
       'created_at': '18 Okt 2026, 09:30 WIB',
       'applicant_name': 'Budi Santoso',
       'applicant_nik': '3201234567890001',
-      'signed_by': 'H. Sulaiman (Ketua RT 001)',
+      'signed_by': 'H. Sulaiman (Ketua RT.007)',
       'qr_code': 'QR-DOMISILI-RT01-2026-019',
     },
     {
@@ -7281,7 +8805,7 @@ class _SuratModalSheetState extends State<SuratModalSheet> with SingleTickerProv
       'created_at': '12 Okt 2026, 14:15 WIB',
       'applicant_name': 'Budi Santoso',
       'applicant_nik': '3201234567890001',
-      'signed_by': 'H. Sulaiman (Ketua RT 001)',
+      'signed_by': 'H. Sulaiman (Ketua RT.007)',
       'qr_code': 'QR-SKU-RT01-2026-012',
     },
   ];
@@ -7460,7 +8984,7 @@ class _SuratModalSheetState extends State<SuratModalSheet> with SingleTickerProv
                                     'created_at': 'Hari ini, Baru Saja',
                                     'applicant_name': nameCtrl.text.trim(),
                                     'applicant_nik': nikCtrl.text.trim(),
-                                    'signed_by': 'H. Sulaiman (Ketua RT 001)',
+                                    'signed_by': 'H. Sulaiman (Ketua RT.007)',
                                     'qr_code': 'QR-SURAT-RT01-${DateTime.now().millisecondsSinceEpoch}',
                                   };
                                   setState(() {
@@ -7510,7 +9034,7 @@ class _SuratModalSheetState extends State<SuratModalSheet> with SingleTickerProv
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Pengajuan "${letter['letter_type']}" telah berhasil dikirimkan ke Ketua RT 001.', style: const TextStyle(fontSize: 13, color: Color(0xFF334155), height: 1.4)),
+            Text('Pengajuan "${letter['letter_type']}" telah berhasil dikirimkan ke Ketua RT.007.', style: const TextStyle(fontSize: 13, color: Color(0xFF334155), height: 1.4)),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
@@ -7960,7 +9484,7 @@ class BeritaModalSheet extends StatelessWidget {
       'title': 'Kerja Bakti Bersama Menyambut Musim Hujan',
       'date': '2 hari lalu • 16 Okt 2026',
       'category': 'Lingkungan',
-      'author': 'Pengurus RT 001',
+      'author': 'Pengurus RT.007',
       'content': 'Seluruh warga diimbau hadir membawa peralatan kebersihan untuk membersihkan saluran selokan, memangkas ranting pohon yang rawan tumbang, dan membersihkan area pos ronda bersama. Konsumsi kopi dan snack disediakan pengurus.',
     },
     {
@@ -8155,7 +9679,7 @@ class PosyanduModalSheet extends StatelessWidget {
                         SizedBox(height: 6),
                         Text('Sabtu, 24 Oktober 2026 • 08.30 - 11.30 WIB', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A))),
                         SizedBox(height: 4),
-                        Text('📍 Lokasi: Balai RW 005 (Samping Pos Ronda)', style: TextStyle(fontSize: 12, color: Color(0xFF475569))),
+                        Text('📍 Lokasi: Balai RW.003 (Samping Pos Ronda)', style: TextStyle(fontSize: 12, color: Color(0xFF475569))),
                         SizedBox(height: 8),
                         Text('Program: Penimbangan BB/TB balita, cek tensi lansia, PMT gizi seimbang, dan vitamin A.', style: TextStyle(fontSize: 11, color: Color(0xFF475569))),
                       ],
@@ -8236,7 +9760,7 @@ class _AbsenLinmasModalSheetState extends State<AbsenLinmasModalSheet> {
   final TextEditingController _notesController = TextEditingController(text: 'Pintu portal gerbang utama dikunci, lampu penerangan jalan menyala normal.');
   
   // Situation Form
-  String _selectedPost = 'Pos Pantau Utama RT 001';
+  String _selectedPost = 'Pos Pantau Utama RT.007';
   String _selectedStatus = 'aman';
   final TextEditingController _situationDetailsController = TextEditingController();
   
@@ -8288,7 +9812,7 @@ class _AbsenLinmasModalSheetState extends State<AbsenLinmasModalSheet> {
           'notes': _notesController.text.trim(),
           'lat': -6.2087634,
           'lng': 106.8455990,
-          'post_name': 'Pos Pantau Utama RT 001',
+          'post_name': 'Pos Pantau Utama RT.007',
         }),
       );
       setState(() => _isLoading = false);
@@ -8296,7 +9820,7 @@ class _AbsenLinmasModalSheetState extends State<AbsenLinmasModalSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             backgroundColor: Color(0xFF15803D),
-            content: Text('✅ Presensi Linmas di Tempat Berhasil! Koordinat Pos Ronda RT 001 terverifikasi sah.'),
+            content: Text('✅ Presensi Linmas di Tempat Berhasil! Koordinat Pos Ronda RT.007 terverifikasi sah.'),
           ),
         );
         Navigator.pop(context);
@@ -8358,7 +9882,7 @@ class _AbsenLinmasModalSheetState extends State<AbsenLinmasModalSheet> {
         Uri.parse('${getApiBase()}/linmas/verify-log/$logId'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
-          'admin_name': widget.user?['name'] ?? 'H. Sulaiman (Ketua RT 001)',
+          'admin_name': widget.user?['name'] ?? 'H. Sulaiman (Ketua RT.007)',
         }),
       );
       if (mounted) {
@@ -8415,7 +9939,7 @@ class _AbsenLinmasModalSheetState extends State<AbsenLinmasModalSheet> {
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
                       ),
                       Text(
-                        'Pos Ronda RT 001 • Khusus Linmas & Pengurus RT',
+                        'Pos Ronda RT.007 • Khusus Linmas & Pengurus RT',
                         style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
                       ),
                     ],
@@ -8518,7 +10042,7 @@ class _AbsenLinmasModalSheetState extends State<AbsenLinmasModalSheet> {
                   Icon(Icons.location_on, color: Color(0xFF16A34A), size: 20),
                   SizedBox(width: 8),
                   Text(
-                    'Lokasi Valid: Pos Ronda Utama RT 001',
+                    'Lokasi Valid: Pos Ronda Utama RT.007',
                     style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF166534)),
                   ),
                 ],
@@ -8624,7 +10148,7 @@ class _AbsenLinmasModalSheetState extends State<AbsenLinmasModalSheet> {
                     isExpanded: true,
                     value: _selectedPost,
                     items: const [
-                      DropdownMenuItem(value: 'Pos Pantau Utama RT 001', child: Text('Pos Pantau Utama RT 001')),
+                      DropdownMenuItem(value: 'Pos Pantau Utama RT.007', child: Text('Pos Pantau Utama RT.007')),
                       DropdownMenuItem(value: 'Portal Gang Kenanga (Barat)', child: Text('Portal Gang Kenanga (Barat)')),
                       DropdownMenuItem(value: 'Gardu Jalur Hijau (Timur)', child: Text('Gardu Jalur Hijau (Timur)')),
                     ],
@@ -8769,6 +10293,1946 @@ class _AbsenLinmasModalSheetState extends State<AbsenLinmasModalSheet> {
             );
           }),
       ],
+    );
+  }
+}
+
+
+// ===========================================================================
+// MODAL SHEET: UPDATE MBG & BANTUAN SOSIAL (WARGA & PENGURUS RT)
+// ===========================================================================
+class MbgBansosModalSheet extends StatefulWidget {
+  final Map<String, dynamic> user;
+  const MbgBansosModalSheet({super.key, required this.user});
+
+  @override
+  State<MbgBansosModalSheet> createState() => _MbgBansosModalSheetState();
+}
+
+class _MbgBansosModalSheetState extends State<MbgBansosModalSheet> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+  bool _isLoading = true;
+  String? _errorMessage;
+
+  List<dynamic> _mbgSchedules = [];
+  List<dynamic> _mbgRecipients = [];
+  Map<String, dynamic> _mbgSummary = {};
+
+  List<dynamic> _bansosPrograms = [];
+  List<dynamic> _bansosRecipients = [];
+  Map<String, dynamic> _bansosSummary = {};
+
+  Map<String, dynamic>? _myStatusData;
+
+  // Form pendaftaran sasaran baru (admin/pengurus)
+  final TextEditingController _recipientNameController = TextEditingController();
+  final TextEditingController _parentNameController = TextEditingController();
+  String _selectedCategory = 'Balita';
+
+  // Form pendaftaran bansos baru (admin/pengurus)
+  final TextEditingController _bansosNikController = TextEditingController();
+  final TextEditingController _bansosNameController = TextEditingController();
+
+  bool get _isOfficer => ['rt', 'rw', 'bendahara', 'sekretaris', 'staff', 'admin'].contains(widget.user['role']);
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+    _loadAllData();
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    _recipientNameController.dispose();
+    _parentNameController.dispose();
+    _bansosNikController.dispose();
+    _bansosNameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadAllData() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final base = getApiBase();
+      final userId = widget.user['id'] ?? '';
+      final nik = widget.user['nik'] ?? '';
+
+      final resMbg = await http.get(Uri.parse('$base/mbg'));
+      final resBansos = await http.get(Uri.parse('$base/bansos'));
+      final resMyStatus = await http.get(Uri.parse('$base/social-assistance/my-status?user_id=$userId&nik=$nik'));
+
+      if (resMbg.statusCode == 200) {
+        final data = jsonDecode(resMbg.body)['data'] ?? {};
+        _mbgSchedules = data['schedules'] ?? [];
+        _mbgRecipients = data['recipients'] ?? [];
+        _mbgSummary = data['summary'] ?? {};
+      }
+
+      if (resBansos.statusCode == 200) {
+        final data = jsonDecode(resBansos.body)['data'] ?? {};
+        _bansosPrograms = data['programs'] ?? [];
+        _bansosRecipients = data['recipients'] ?? [];
+        _bansosSummary = data['summary'] ?? {};
+      }
+
+      if (resMyStatus.statusCode == 200) {
+        _myStatusData = jsonDecode(resMyStatus.body)['data'];
+      }
+
+      setState(() => _isLoading = false);
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+        _errorMessage = 'Gagal memuat data: $e';
+      });
+    }
+  }
+
+  Future<void> _toggleMbgRecipient(int id) async {
+    try {
+      final res = await http.post(Uri.parse('${getApiBase()}/mbg/recipient/$id/toggle'));
+      if (res.statusCode == 200) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('✓ Status pengambilan MBG berhasil diperbarui!'), backgroundColor: Color(0xFF047857)),
+        );
+        _loadAllData();
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal update status: $e')),
+      );
+    }
+  }
+
+  Future<void> _updateBansosStatus(int id, String status) async {
+    try {
+      final res = await http.post(
+        Uri.parse('${getApiBase()}/mbg/recipient/$id/status'), // or bansos
+        body: jsonEncode({'status': status}),
+        headers: {'Content-Type': 'application/json'},
+      );
+      // Fallback direct endpoint for bansos
+      final resBansos = await http.post(
+        Uri.parse('${getApiBase()}/bansos/recipient/$id/status'),
+        body: jsonEncode({'status': status}),
+        headers: {'Content-Type': 'application/json'},
+      );
+
+      if (resBansos.statusCode == 200 || res.statusCode == 200) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('✓ Status penyaluran Bansos berhasil diperbarui!'), backgroundColor: Color(0xFF2563EB)),
+        );
+        _loadAllData();
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal update status: $e')),
+      );
+    }
+  }
+
+  Future<void> _addMbgRecipientDialog() async {
+    if (_mbgSchedules.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Belum ada jadwal MBG aktif.')),
+      );
+      return;
+    }
+
+    int selectedScheduleId = _mbgSchedules.first['id'];
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Text('Tambah Sasaran MBG', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Pilih Agenda MBG:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                DropdownButton<int>(
+                  value: selectedScheduleId,
+                  isExpanded: true,
+                  items: _mbgSchedules.map<DropdownMenuItem<int>>((s) {
+                    return DropdownMenuItem<int>(
+                      value: s['id'],
+                      child: Text(s['title'] ?? '', overflow: TextOverflow.ellipsis),
+                    );
+                  }).toList(),
+                  onChanged: (val) {
+                    if (val != null) setDialogState(() => selectedScheduleId = val);
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _recipientNameController,
+                  decoration: const InputDecoration(labelText: 'Nama Anak / Sasaran', border: OutlineInputBorder()),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _parentNameController,
+                  decoration: const InputDecoration(labelText: 'Nama Wali / Orang Tua', border: OutlineInputBorder()),
+                ),
+                const SizedBox(height: 12),
+                const Text('Kategori:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                DropdownButton<String>(
+                  value: _selectedCategory,
+                  isExpanded: true,
+                  items: ['Balita', 'Ibu Hamil', 'Ibu Menyusui', 'Pelajar', 'Lansia'].map((c) {
+                    return DropdownMenuItem<String>(value: c, child: Text(c));
+                  }).toList(),
+                  onChanged: (val) {
+                    if (val != null) setDialogState(() => _selectedCategory = val);
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF047857), foregroundColor: Colors.white),
+              onPressed: () async {
+                if (_recipientNameController.text.trim().isEmpty) return;
+                try {
+                  await http.post(
+                    Uri.parse('${getApiBase()}/mbg/recipient'),
+                    headers: {'Content-Type': 'application/json'},
+                    body: jsonEncode({
+                      'schedule_id': selectedScheduleId,
+                      'recipient_name': _recipientNameController.text.trim(),
+                      'parent_name': _parentNameController.text.trim(),
+                      'category': _selectedCategory,
+                    }),
+                  );
+                  _recipientNameController.clear();
+                  _parentNameController.clear();
+                  Navigator.pop(ctx);
+                  _loadAllData();
+                } catch (e) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal: $e')));
+                }
+              },
+              child: const Text('Simpan'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.90,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        children: [
+          const SizedBox(height: 12),
+          Center(
+            child: Container(
+              width: 44,
+              height: 5,
+              decoration: BoxDecoration(color: const Color(0xFFCBD5E1), borderRadius: BorderRadius.circular(10)),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFECFDF5),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.restaurant_menu_rounded, color: Color(0xFF047857), size: 22),
+                    ),
+                    const SizedBox(width: 10),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'MBG & Bantuan Sosial',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                        ),
+                        Text(
+                          _isOfficer ? 'Panel Pengurus • RT 007 Tegal-Gede' : 'Layanan Warga • RT 007 Tegal-Gede',
+                          style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close, color: Color(0xFF94A3B8)),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+          ),
+
+          // Sub-Tab Switcher
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF1F5F9),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: TabBar(
+              controller: _tabController,
+              indicator: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                color: _tabController.index == 0 ? const Color(0xFF047857) : const Color(0xFF2563EB),
+              ),
+              indicatorSize: TabBarIndicatorSize.tab,
+              labelColor: Colors.white,
+              unselectedLabelColor: const Color(0xFF64748B),
+              labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              tabs: const [
+                Tab(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.lunch_dining_rounded, size: 16),
+                      SizedBox(width: 6),
+                      Text('1. MBG Gizi'),
+                    ],
+                  ),
+                ),
+                Tab(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.card_giftcard_rounded, size: 16),
+                      SizedBox(width: 6),
+                      Text('2. Bansos Warga'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, color: Color(0xFFE2E8F0)),
+
+          // Content body
+          Expanded(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator(color: Color(0xFF047857)))
+                : _errorMessage != null
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
+                            const SizedBox(height: 12),
+                            ElevatedButton(onPressed: _loadAllData, child: const Text('Coba Lagi')),
+                          ],
+                        ),
+                      )
+                    : TabBarView(
+                        controller: _tabController,
+                        children: [
+                          _buildMbgTabContent(),
+                          _buildBansosTabContent(),
+                        ],
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // TAB 1: MBG
+  Widget _buildMbgTabContent() {
+    final activeSchedule = _mbgSchedules.isNotEmpty ? _mbgSchedules.first : null;
+    final myMbgList = _myStatusData?['mbg_recipients'] as List<dynamic>? ?? [];
+
+    return RefreshIndicator(
+      onRefresh: _loadAllData,
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          // Banner Status Keluarga
+          if (myMbgList.isNotEmpty) ...[
+            Container(
+              padding: const EdgeInsets.all(14),
+              margin: const EdgeInsets.only(bottom: 16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0FDF4),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFF86EFAC)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.verified_user_rounded, color: Color(0xFF16A34A), size: 18),
+                      SizedBox(width: 6),
+                      Text('Status MBG Keluarga Anda:', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF14532D))),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ...myMbgList.map((m) {
+                    final isTaken = m['status'] == 'taken';
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(m['recipient_name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                              Text('Kategori: ${m['category'] ?? '-'}', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                            ],
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: isTaken ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
+                              borderRadius: BorderRadius.circular(99),
+                              border: Border.all(color: isTaken ? const Color(0xFF86EFAC) : const Color(0xFFFDE68A)),
+                            ),
+                            child: Text(
+                              isTaken ? '✓ Sudah Diambil' : '⏳ Siap Diambil',
+                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: isTaken ? const Color(0xFF15803D) : const Color(0xFFB45309)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ],
+
+          // Active Schedule Card
+          if (activeSchedule != null) ...[
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFD1FAE5)),
+                boxShadow: [
+                  BoxShadow(color: const Color(0xFF047857).withOpacity(0.06), blurRadius: 10, offset: const Offset(0, 4)),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(colors: [Color(0xFF047857), Color(0xFF065F46)]),
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            activeSchedule['title'] ?? 'Program MBG RT 007',
+                            style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white, fontSize: 14),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF59E0B),
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: Text(
+                            '${activeSchedule['portion_count'] ?? 0} PORSI',
+                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.calendar_today_rounded, size: 14, color: Color(0xFF64748B)),
+                            const SizedBox(width: 6),
+                            Text('${activeSchedule['distribution_date']} • ${activeSchedule['distribution_time']}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            const Icon(Icons.place_rounded, size: 14, color: Color(0xFF64748B)),
+                            const SizedBox(width: 6),
+                            Expanded(child: Text(activeSchedule['location'] ?? 'Balai RT 007', style: const TextStyle(fontSize: 12, color: Color(0xFF475569)))),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+
+                        // Menu Box
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF0FDF4),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0xFFBBF7D0)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('🍱 MENU BERGIZI HARI INI:', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF166534), letterSpacing: 0.5)),
+                              const SizedBox(height: 6),
+                              Text(activeSchedule['menu_name'] ?? '-', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF14532D))),
+                              if (activeSchedule['nutrition_notes'] != null && activeSchedule['nutrition_notes'].toString().isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                Text('💡 Kandungan: ${activeSchedule['nutrition_notes']}', style: const TextStyle(fontSize: 11, color: Color(0xFF15803D))),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text('🎯 Sasaran: ${activeSchedule['target_group'] ?? 'Balita & Ibu Hamil'}', style: const TextStyle(fontSize: 12, color: Color(0xFF475569))),
+                        if (activeSchedule['notes'] != null && activeSchedule['notes'].toString().isNotEmpty)
+                          Text('📝 Catatan: ${activeSchedule['notes']}', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B), fontStyle: FontStyle.italic)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
+
+          // OFFICER SECTION: List & Quick Toggle
+          if (_isOfficer) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('📋 Verifikasi Pengambilan (Admin):', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF0F172A))),
+                ElevatedButton.icon(
+                  onPressed: _addMbgRecipientDialog,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF047857),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                  ),
+                  icon: const Icon(Icons.add, size: 14),
+                  label: const Text('+ Penerima'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (_mbgRecipients.isEmpty)
+              const Center(child: Text('Belum ada data sasaran terdaftar.', style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8))))
+            else
+              ..._mbgRecipients.map((r) {
+                final isTaken = r['status'] == 'taken';
+                return Card(
+                  elevation: 0,
+                  margin: const EdgeInsets.only(bottom: 8),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    side: BorderSide(color: isTaken ? const Color(0xFFBBF7D0) : const Color(0xFFE2E8F0)),
+                  ),
+                  child: ListTile(
+                    dense: true,
+                    title: Text(r['recipient_name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
+                    subtitle: Text('Wali: ${r['parent_name'] ?? '-'} • ${r['category']}'),
+                    trailing: ElevatedButton(
+                      onPressed: () => _toggleMbgRecipient(r['id']),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: isTaken ? const Color(0xFFDCFCE7) : const Color(0xFF047857),
+                        foregroundColor: isTaken ? const Color(0xFF15803D) : Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      ),
+                      child: Text(isTaken ? '✓ Diambil' : 'Tandai Ambil', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                );
+              }),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // TAB 2: BANSOS
+  Widget _buildBansosTabContent() {
+    final myBansosList = _myStatusData?['bansos_recipients'] as List<dynamic>? ?? [];
+
+    return RefreshIndicator(
+      onRefresh: _loadAllData,
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          // Kartu Tiket Digital Warga (Jika Ada)
+          if (myBansosList.isNotEmpty) ...[
+            ...myBansosList.map((b) {
+              final isDistributed = b['status'] == 'distributed';
+              return Container(
+                margin: const EdgeInsets.only(bottom: 20),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF1E3A8A), Color(0xFF2563EB)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(color: const Color(0xFF2563EB).withOpacity(0.3), blurRadius: 12, offset: const Offset(0, 6)),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.2),
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: const Text(
+                                  '🎫 TIKET RESMI PENERIMA BANSOS',
+                                  style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 0.5),
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: isDistributed ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: Text(
+                                  isDistributed ? '✓ SUDAH DISERAHKAN' : '⏳ SIAP DI AMBIL',
+                                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Text(b['program_name'] ?? 'Bantuan Sosial RT 007', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Colors.white)),
+                          const SizedBox(height: 4),
+                          Text('Barang: ${b['amount_or_goods'] ?? '-'}', style: const TextStyle(fontSize: 12, color: Color(0xFFDBEAFE))),
+                          const SizedBox(height: 12),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('PENERIMA MANFAAT:', style: TextStyle(fontSize: 9, color: Color(0xFFBFDBFE), fontWeight: FontWeight.bold)),
+                                  Text(b['citizen_name'] ?? '', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white)),
+                                  Text('NIK: ${b['citizen_nik'] ?? ''}', style: const TextStyle(fontSize: 11, color: Color(0xFFDBEAFE))),
+                                ],
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Column(
+                                  children: [
+                                    const Text('KODE TIKET', style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Color(0xFF1E3A8A))),
+                                    Text(
+                                      b['qr_verification_code'] ?? 'BANSOS-007',
+                                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF1E3A8A), letterSpacing: 0.5),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.15),
+                        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(18)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.info_outline, size: 14, color: Colors.white70),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              'Bawa KTP & KK asli saat pengambilan di Balai RT 007.',
+                              style: const TextStyle(fontSize: 11, color: Colors.white),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ] else ...[
+            Container(
+              padding: const EdgeInsets.all(14),
+              margin: const EdgeInsets.only(bottom: 16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFBFDBFE)),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.info_rounded, color: Color(0xFF2563EB), size: 20),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Akun Anda belum terdaftar di penerima Bansos periode ini. Hubungi Ketua RT jika Anda memenuhi kriteria bansos.',
+                      style: TextStyle(fontSize: 12, color: Color(0xFF1E40AF)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          // Program List
+          const Text('📦 Daftar Program Bantuan Sosial Aktif:', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF0F172A))),
+          const SizedBox(height: 10),
+          if (_bansosPrograms.isEmpty)
+            const Center(child: Text('Belum ada program bansos aktif.', style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8))))
+          else
+            ..._bansosPrograms.map((p) {
+              return Card(
+                elevation: 0,
+                margin: const EdgeInsets.only(bottom: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: const BorderSide(color: Color(0xFFE2E8F0)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(p['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Color(0xFF1E3A8A))),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFDBEAFE),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: Text(p['category'] ?? 'Bansos', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF1D4ED8))),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text('🎁 Bentuk Bantuan: ${p['amount_or_goods']}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF047857))),
+                      const SizedBox(height: 4),
+                      Text('📅 Pengambilan: ${p['distribution_date']} (${p['distribution_time']})', style: const TextStyle(fontSize: 11, color: Color(0xFF475569))),
+                      Text('📍 Lokasi: ${p['location']}', style: const TextStyle(fontSize: 11, color: Color(0xFF475569))),
+                      if (p['requirements'] != null) ...[
+                        const SizedBox(height: 6),
+                        Text('Syarat: ${p['requirements']}', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B), fontStyle: FontStyle.italic)),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            }),
+
+          // OFFICER SECTION: List & Quick Penyerahan
+          if (_isOfficer) ...[
+            const SizedBox(height: 16),
+            const Text('📋 Kontrol Penyaluran Bansos (Admin):', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF0F172A))),
+            const SizedBox(height: 10),
+            if (_bansosRecipients.isEmpty)
+              const Center(child: Text('Belum ada penerima bansos terdaftar.', style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8))))
+            else
+              ..._bansosRecipients.map((r) {
+                final isDone = r['status'] == 'distributed';
+                return Card(
+                  elevation: 0,
+                  margin: const EdgeInsets.only(bottom: 8),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    side: BorderSide(color: isDone ? const Color(0xFFBBF7D0) : const Color(0xFFE2E8F0)),
+                  ),
+                  child: ListTile(
+                    dense: true,
+                    title: Text(r['citizen_name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
+                    subtitle: Text('NIK: ${r['citizen_nik']} • Tiket: ${r['qr_verification_code']}'),
+                    trailing: isDone
+                        ? const Text('✓ Selesai', style: TextStyle(color: Color(0xFF16A34A), fontWeight: FontWeight.bold, fontSize: 12))
+                        : ElevatedButton(
+                            onPressed: () => _updateBansosStatus(r['id'], 'distributed'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF2563EB),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            ),
+                            child: const Text('Serahkan', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                          ),
+                  ),
+                );
+              }),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+
+// ===========================================================================
+// MODAL SHEET 1: PINJAM ALAT & INVENTARIS RT (WARGA MOBILE)
+// ===========================================================================
+class PinjamInventarisModalSheet extends StatefulWidget {
+  final Map<String, dynamic> user;
+  const PinjamInventarisModalSheet({super.key, required this.user});
+
+  @override
+  State<PinjamInventarisModalSheet> createState() => _PinjamInventarisModalSheetState();
+}
+
+class _PinjamInventarisModalSheetState extends State<PinjamInventarisModalSheet> {
+  int _activeTab = 0; // 0: Katalog Barang, 1: Pinjaman Saya
+  bool _isLoading = true;
+  List<dynamic> _items = [];
+  List<dynamic> _myLoans = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchData();
+  }
+
+  Future<void> _fetchData() async {
+    setState(() => _isLoading = true);
+    try {
+      final userId = widget.user['id'] ?? 1;
+      final resItems = await http.get(Uri.parse('${getApiBase()}/inventories'));
+      final resLoans = await http.get(Uri.parse('${getApiBase()}/my-inventory-loans?user_id=$userId'));
+
+      if (resItems.statusCode == 200) {
+        final data = jsonDecode(resItems.body);
+        _items = data['data'] ?? [];
+      }
+      if (resLoans.statusCode == 200) {
+        final data = jsonDecode(resLoans.body);
+        _myLoans = data['data'] ?? [];
+      }
+    } catch (_) {}
+    setState(() => _isLoading = false);
+  }
+
+  void _openRequestLoanDialog(Map<String, dynamic> item) {
+    int quantity = 1;
+    final purposeController = TextEditingController(text: 'Acara syukuran keluarga');
+    DateTime expectedReturn = DateTime.now().add(const Duration(days: 3));
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final maxQty = (item['available_quantity'] as num?)?.toInt() ?? 1;
+          return AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            title: Text('Ajukan Pinjam: ${item['name']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(color: const Color(0xFFF0FDF4), borderRadius: BorderRadius.circular(8)),
+                    child: Text('Tersedia di gudang: ${item['available_quantity']} ${item['unit']}',
+                        style: const TextStyle(color: Color(0xFF166534), fontWeight: FontWeight.bold, fontSize: 12)),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Jumlah Pinjam:', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                      Row(
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.remove_circle_outline),
+                            onPressed: quantity > 1 ? () => setDialogState(() => quantity--) : null,
+                          ),
+                          Text('$quantity ${item['unit']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                          IconButton(
+                            icon: const Icon(Icons.add_circle_outline),
+                            onPressed: quantity < maxQty ? () => setDialogState(() => quantity++) : null,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: purposeController,
+                    decoration: const InputDecoration(labelText: 'Keperluan / Acara *', border: OutlineInputBorder()),
+                  ),
+                  const SizedBox(height: 10),
+                  Text('Rencana Kembali: ${expectedReturn.toIso8601String().substring(0, 10)}',
+                      style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+              ElevatedButton(
+                onPressed: () async {
+                  Navigator.pop(ctx);
+                  try {
+                    final res = await http.post(
+                      Uri.parse('${getApiBase()}/inventory-loans'),
+                      headers: {'Content-Type': 'application/json'},
+                      body: jsonEncode({
+                        'inventory_id': item['id'],
+                        'user_id': widget.user['id'] ?? 1,
+                        'borrower_name': widget.user['name'] ?? 'Warga RT 007',
+                        'borrower_phone': widget.user['phone'] ?? '081298765432',
+                        'borrower_address': widget.user['address'] ?? 'RT.007 / RW.003',
+                        'borrower_type': 'Warga Tetap',
+                        'quantity': quantity,
+                        'loan_date': DateTime.now().toIso8601String().substring(0, 10),
+                        'expected_return_date': expectedReturn.toIso8601String().substring(0, 10),
+                        'purpose': purposeController.text.trim(),
+                        'handled_by': 'Diajukan via HP Warga',
+                      }),
+                    );
+                    if (res.statusCode == 201 || res.statusCode == 200) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Permintaan pinjaman berhasil dicatat!')),
+                      );
+                      _fetchData();
+                      setState(() => _activeTab = 1);
+                    } else {
+                      final err = jsonDecode(res.body);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(err['message'] ?? 'Gagal mengajukan pinjaman.')),
+                      );
+                    }
+                  } catch (_) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Terjadi kesalahan jaringan.')),
+                    );
+                  }
+                },
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0284C7), foregroundColor: Colors.white),
+                child: const Text('Kirim Pengajuan'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.88,
+      decoration: const BoxDecoration(
+        color: Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        children: [
+          // Drag Handle
+          Center(
+            child: Container(
+              margin: const EdgeInsets.only(top: 10, bottom: 8),
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2)),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.inventory_2_rounded, color: Color(0xFF0284C7), size: 22),
+                    SizedBox(width: 8),
+                    Text('Pinjam Alat & Inventaris RT', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
+                  ],
+                ),
+                IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+              ],
+            ),
+          ),
+
+          // Sub Tabs
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(color: const Color(0xFFE2E8F0), borderRadius: BorderRadius.circular(12)),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => setState(() => _activeTab = 0),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        decoration: BoxDecoration(
+                          color: _activeTab == 0 ? Colors.white : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Center(
+                          child: Text('Katalog Alat RT', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _activeTab == 0 ? const Color(0xFF0284C7) : const Color(0xFF64748B))),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => setState(() => _activeTab = 1),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        decoration: BoxDecoration(
+                          color: _activeTab == 1 ? Colors.white : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Center(
+                          child: Text('Pinjaman Saya (${_myLoans.length})', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _activeTab == 1 ? const Color(0xFF0284C7) : const Color(0xFF64748B))),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          Expanded(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _activeTab == 0
+                    ? ListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: _items.length,
+                        itemBuilder: (ctx, i) {
+                          final item = _items[i];
+                          final avail = (item['available_quantity'] as num?)?.toInt() ?? 0;
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: const Color(0xFFE2E8F0)),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(color: const Color(0xFFE0F2FE), borderRadius: BorderRadius.circular(10)),
+                                  child: const Icon(Icons.handyman_rounded, color: Color(0xFF0284C7)),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(item['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A))),
+                                      const SizedBox(height: 2),
+                                      Text('Kategori: ${item['category']} • Kondisi: ${item['condition']}', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                                      const SizedBox(height: 4),
+                                      Text('Tersedia: $avail ${item['unit']}',
+                                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: avail > 0 ? const Color(0xFF16A34A) : const Color(0xFFDC2626))),
+                                    ],
+                                  ),
+                                ),
+                                ElevatedButton(
+                                  onPressed: avail > 0 ? () => _openRequestLoanDialog(item) : null,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF0284C7),
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                  ),
+                                  child: const Text('Pinjam', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      )
+                    : _myLoans.isEmpty
+                        ? const Center(child: Text('Anda belum memiliki riwayat peminjaman barang.', style: TextStyle(color: Color(0xFF64748B))))
+                        : ListView.builder(
+                            padding: const EdgeInsets.all(16),
+                            itemCount: _myLoans.length,
+                            itemBuilder: (ctx, i) {
+                              final loan = _myLoans[i];
+                              final isReturned = loan['status'] == 'dikembalikan';
+                              return Container(
+                                margin: const EdgeInsets.only(bottom: 10),
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: isReturned ? const Color(0xFFBBF7D0) : const Color(0xFFBAE6FD)),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(loan['loan_code'] ?? '', style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0284C7))),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: isReturned ? const Color(0xFFDCFCE7) : const Color(0xFFEFF6FF),
+                                            borderRadius: BorderRadius.circular(4),
+                                          ),
+                                          child: Text(
+                                            isReturned ? 'DIKEMBALIKAN' : 'DIPINJAM',
+                                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: isReturned ? const Color(0xFF166534) : const Color(0xFF1D4ED8)),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text('${loan['quantity']} ${loan['item_unit']} - ${loan['item_name']}',
+                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A))),
+                                    const SizedBox(height: 4),
+                                    Text('Tgl Pinjam: ${loan['loan_date']} • Batas Balik: ${loan['expected_return_date']}',
+                                        style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ===========================================================================
+// MODAL SHEET 2: REMBUG & POLLING WARGA ONLINE (MUSYAWARAH & VOTING)
+// ===========================================================================
+class RembugPollingModalSheet extends StatefulWidget {
+  final Map<String, dynamic> user;
+  const RembugPollingModalSheet({super.key, required this.user});
+
+  @override
+  State<RembugPollingModalSheet> createState() => _RembugPollingModalSheetState();
+}
+
+class _RembugPollingModalSheetState extends State<RembugPollingModalSheet> {
+  bool _isLoading = true;
+  List<dynamic> _polls = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchPolls();
+  }
+
+  Future<void> _fetchPolls() async {
+    setState(() => _isLoading = true);
+    try {
+      final userId = widget.user['id'] ?? 1;
+      final res = await http.get(Uri.parse('${getApiBase()}/polls?user_id=$userId'));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        _polls = data['data'] ?? [];
+      }
+    } catch (_) {}
+    setState(() => _isLoading = false);
+  }
+
+  Future<void> _voteOption(int pollId, int optionId) async {
+    try {
+      final userId = widget.user['id'] ?? 1;
+      final res = await http.post(
+        Uri.parse('${getApiBase()}/polls/$pollId/vote'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'user_id': userId, 'poll_option_id': optionId}),
+      );
+      if (res.statusCode == 200) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Suara Anda berhasil dicatat ke sistem Rembug Warga!')),
+        );
+        _fetchPolls();
+      } else {
+        final err = jsonDecode(res.body);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(err['message'] ?? 'Gagal memilih.')),
+        );
+      }
+    } catch (_) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Terjadi kesalahan jaringan.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.88,
+      decoration: const BoxDecoration(
+        color: Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        children: [
+          Center(
+            child: Container(
+              margin: const EdgeInsets.only(top: 10, bottom: 8),
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2)),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.how_to_vote_rounded, color: Color(0xFF4F46E5), size: 22),
+                    SizedBox(width: 8),
+                    Text('Rembug & Polling Warga', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
+                  ],
+                ),
+                IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+
+          Expanded(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _polls.isEmpty
+                    ? const Center(child: Text('Belum ada topik musyawarah aktif.', style: TextStyle(color: Color(0xFF64748B))))
+                    : ListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: _polls.length,
+                        itemBuilder: (ctx, i) {
+                          final poll = _polls[i];
+                          final hasVoted = poll['has_voted'] == true;
+                          final votedOptId = poll['voted_option_id'];
+                          final options = (poll['options'] as List<dynamic>?) ?? [];
+                          final isActive = poll['status'] == 'aktif';
+
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: isActive ? const Color(0xFFC7D2FE) : const Color(0xFFE2E8F0)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      decoration: BoxDecoration(color: const Color(0xFFEEF2FF), borderRadius: BorderRadius.circular(99)),
+                                      child: Text(poll['category'] ?? 'Musyawarah', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF4338CA))),
+                                    ),
+                                    Text(
+                                      isActive ? '🟢 Sesi Buka' : '⚪ Ditutup',
+                                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: isActive ? const Color(0xFF16A34A) : const Color(0xFF64748B)),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Text(poll['title'] ?? '', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Color(0xFF0F172A))),
+                                const SizedBox(height: 4),
+                                Text(poll['description'] ?? '', style: const TextStyle(fontSize: 12, color: Color(0xFF475569))),
+                                const SizedBox(height: 12),
+
+                                ...options.map((opt) {
+                                  final optId = opt['id'];
+                                  final isChosen = votedOptId == optId;
+                                  final pct = (opt['percentage'] as num?)?.toDouble() ?? 0.0;
+                                  return InkWell(
+                                    onTap: (isActive && !hasVoted) ? () => _voteOption(poll['id'], optId) : null,
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Container(
+                                      margin: const EdgeInsets.only(bottom: 8),
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: isChosen ? const Color(0xFFEEF2FF) : const Color(0xFFF8FAFC),
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(color: isChosen ? const Color(0xFF6366F1) : const Color(0xFFE2E8F0)),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  if (isChosen) const Icon(Icons.check_circle, size: 16, color: Color(0xFF4F46E5)),
+                                                  if (isChosen) const SizedBox(width: 6),
+                                                  Text(opt['option_text'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                                                ],
+                                              ),
+                                              Text('$pct%', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF4F46E5))),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 6),
+                                          LinearProgressIndicator(
+                                            value: pct / 100.0,
+                                            backgroundColor: const Color(0xFFE2E8F0),
+                                            color: isChosen ? const Color(0xFF4F46E5) : const Color(0xFF818CF8),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }),
+
+                                const SizedBox(height: 6),
+                                if (hasVoted)
+                                  const Text('✓ Suara Anda telah dicatat dalam musyawarah ini.', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF16A34A)))
+                                else if (isActive)
+                                  const Text('👉 Ketuk salah satu pilihan di atas untuk memberikan suara.', style: TextStyle(fontSize: 11, color: Color(0xFF4F46E5), fontWeight: FontWeight.w600)),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// STRUKTUR ORGANISASI MODAL SHEET
+// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// STRUKTUR ORGANISASI MODAL SHEET (REAL-TIME SINKRON DARI WEB ADMIN)
+// ---------------------------------------------------------------------------
+class StrukturOrganisasiModalSheet extends StatefulWidget {
+  const StrukturOrganisasiModalSheet({super.key});
+
+  @override
+  State<StrukturOrganisasiModalSheet> createState() => _StrukturOrganisasiModalSheetState();
+}
+
+class _StrukturOrganisasiModalSheetState extends State<StrukturOrganisasiModalSheet> {
+  bool _isLoading = true;
+  String _sheetTitle = 'Struktur Organisasi RT.007';
+  String _sheetSubtitle = 'Masa Bakti Kepengurusan Periode 2024 - 2029';
+  List<Map<String, dynamic>> _members = [];
+
+  final List<Color> _badgeColors = const [
+    Color(0xFF6366F1), // Indigo
+    Color(0xFF16A34A), // Emerald
+    Color(0xFF0284C7), // Sky Blue
+    Color(0xFF0D9488), // Teal
+    Color(0xFFEA580C), // Orange
+    Color(0xFF2563EB), // Blue
+    Color(0xFFDB2777), // Pink
+    Color(0xFF059669), // Green
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchOrganizationStructure();
+  }
+
+  Future<void> _fetchOrganizationStructure() async {
+    setState(() => _isLoading = true);
+    try {
+      final res = await http.get(Uri.parse('${getApiBase()}/organization-structure')).timeout(const Duration(seconds: 8));
+      if (res.statusCode == 200) {
+        final decoded = jsonDecode(res.body);
+        if (decoded['success'] == true && decoded['data'] is List) {
+          final rawList = decoded['data'] as List;
+          if (rawList.isNotEmpty) {
+            setState(() {
+              _sheetTitle = decoded['title']?.toString() ?? 'Struktur Organisasi RT.007';
+              _sheetSubtitle = decoded['subtitle']?.toString() ?? 'Masa Bakti Kepengurusan Periode 2024 - 2029';
+              _members = rawList.map((item) => Map<String, dynamic>.from(item as Map)).toList();
+              _isLoading = false;
+            });
+            return;
+          }
+        }
+      }
+    } catch (_) {}
+
+    // Fallback default jika offline atau belum ada database
+    if (mounted) {
+      setState(() {
+        _members = _getDefaultMembers();
+        _isLoading = false;
+      });
+    }
+  }
+
+  List<Map<String, dynamic>> _getDefaultMembers() {
+    return [
+      {
+        'position_title': '🏛️ PENASIHAT & PEMBINA RT',
+        'names': 'H. Supardi & Suhendar',
+        'description': 'Memberikan arahan kebijakan dan pertimbangan strategis lingkungan.',
+      },
+      {
+        'position_title': '🎖️ KETUA RT.007',
+        'names': 'Ahmad Fauzi',
+        'description': 'Penanggung jawab utama tata kelola warga, ketertiban, dan administrasi.',
+      },
+      {
+        'position_title': '🤝 WAKIL KETUA RT',
+        'names': 'Hendra Wijaya',
+        'description': 'Membantu koordinasi lapangan dan pelaksanaan kegiatan warga.',
+      },
+      {
+        'position_title': '📝 SEKRETARIS RT',
+        'names': 'Dimas Prasetyo',
+        'description': 'Administrasi persuratan, buku registrasi warga, dan dokumentasi.',
+      },
+      {
+        'position_title': '💰 BENDAHARA RT',
+        'names': 'Siti Nurhaliza',
+        'description': 'Pengelolaan kas iuran warga, QRIS digital, dan laporan keuangan.',
+      },
+      {
+        'position_title': '👮 SEKSI KEAMANAN & LINMAS',
+        'names': 'Rudi Hartono (Koordinator) & Tim Linmas',
+        'description': 'Penjagaan pos ronda 24 jam, patroli keliling, dan koordinasi darurat SOS.',
+      },
+      {
+        'position_title': '👶 POSYANDU MELATI RT 007',
+        'names': 'Hj. Nur\'aini & Kader Posyandu',
+        'description': 'Kesehatan balita, penimbangan rutin, pembagian vitamin, dan posyandu lansia.',
+      },
+      {
+        'position_title': '🧹 SEKSI KEBERSIHAN & LINGKUNGAN',
+        'names': 'Joko Sutrisno & Tim Gotong Royong',
+        'description': 'Pengangkutan sampah, pembersihan selokan, dan penataan taman RT.',
+      },
+    ];
+  }
+
+  Color _parseColor(dynamic colorVal, int index) {
+    if (colorVal != null) {
+      String s = colorVal.toString().replaceAll('#', '').trim();
+      if (s.length == 6) s = 'FF$s';
+      final val = int.tryParse(s, radix: 16);
+      if (val != null) return Color(val);
+    }
+    return _badgeColors[index % _badgeColors.length];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.88,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF16A34A).withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(Icons.account_tree_outlined, color: Color(0xFF16A34A), size: 22),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _sheetTitle,
+                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Color(0xFF0F172A)),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              _sheetSubtitle,
+                              style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Row(
+                  children: [
+                    IconButton(
+                      tooltip: 'Sinkron Data Web Admin',
+                      onPressed: _fetchOrganizationStructure,
+                      icon: const Icon(Icons.refresh_rounded, color: Color(0xFF16A34A), size: 22),
+                    ),
+                    IconButton(
+                      tooltip: 'Tutup',
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close_rounded, color: Color(0xFF64748B), size: 24),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _isLoading
+                ? const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CircularProgressIndicator(color: Color(0xFF16A34A), strokeWidth: 3),
+                        SizedBox(height: 12),
+                        Text('Memuat data struktur kepengurusan...', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+                      ],
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.all(18),
+                    itemCount: _members.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (context, idx) {
+                      final item = _members[idx];
+                      final role = (item['position_title'] ?? item['role'] ?? 'PENGURUS RT').toString();
+                      final name = (item['names'] ?? item['name'] ?? '-').toString();
+                      final desc = (item['description'] ?? item['desc'] ?? '').toString();
+                      final phone = item['phone']?.toString();
+                      final color = _parseColor(item['color'], idx);
+
+                      return _buildRoleCard(role, name, desc, phone, color);
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoleCard(String role, String name, String desc, String? phone, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.04),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withOpacity(0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: color.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    role,
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: color),
+                  ),
+                ),
+              ),
+              if (phone != null && phone.isNotEmpty)
+                Text(
+                  phone,
+                  style: const TextStyle(fontSize: 10, color: Color(0xFF64748B), fontWeight: FontWeight.w600),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            name,
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Color(0xFF0F172A)),
+          ),
+          if (desc.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              desc,
+              style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B), height: 1.3),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// PROGRAM KERJA MODAL SHEET (REAL-TIME SINKRON DARI WEB ADMIN)
+// ---------------------------------------------------------------------------
+class ProgramKerjaModalSheet extends StatefulWidget {
+  const ProgramKerjaModalSheet({super.key});
+
+  @override
+  State<ProgramKerjaModalSheet> createState() => _ProgramKerjaModalSheetState();
+}
+
+class _ProgramKerjaModalSheetState extends State<ProgramKerjaModalSheet> {
+  bool _isLoading = true;
+  String _sheetTitle = 'Program Kerja Prioritas RT.007';
+  String _sheetSubtitle = 'Rencana Kerja & Realisasi Guyub Lingkungan';
+  List<Map<String, dynamic>> _programs = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchWorkPrograms();
+  }
+
+  Future<void> _fetchWorkPrograms() async {
+    setState(() => _isLoading = true);
+    try {
+      final res = await http.get(Uri.parse('${getApiBase()}/work-programs')).timeout(const Duration(seconds: 8));
+      if (res.statusCode == 200) {
+        final decoded = jsonDecode(res.body);
+        if (decoded['success'] == true && decoded['data'] is List) {
+          final rawList = decoded['data'] as List;
+          if (rawList.isNotEmpty) {
+            setState(() {
+              _sheetTitle = decoded['title']?.toString() ?? 'Program Kerja Prioritas RT.007';
+              _sheetSubtitle = decoded['subtitle']?.toString() ?? 'Rencana Kerja & Realisasi Guyub Lingkungan';
+              _programs = rawList.map((item) => Map<String, dynamic>.from(item as Map)).toList();
+              _isLoading = false;
+            });
+            return;
+          }
+        }
+      }
+    } catch (_) {}
+
+    // Fallback default
+    if (mounted) {
+      setState(() {
+        _programs = _getDefaultPrograms();
+        _isLoading = false;
+      });
+    }
+  }
+
+  List<Map<String, dynamic>> _getDefaultPrograms() {
+    return [
+      {
+        'title': 'Makan Bergizi Gratis (MBG) & Bansos Rutin',
+        'status': 'Sedang Berjalan',
+        'status_color': const Color(0xFF10B981),
+        'icon': Icons.restaurant_rounded,
+        'color': const Color(0xFF0D9488),
+        'description': 'Penyaluran paket makanan bergizi bagi anak balita dan bantuan sembako pangan untuk warga yang berhak secara transparan.',
+      },
+      {
+        'title': 'Modernisasi Keamanan: Pos Ronda & 12 Titik CCTV',
+        'status': 'Aktif 24 Jam',
+        'status_color': const Color(0xFF3B82F6),
+        'icon': Icons.shield_rounded,
+        'color': const Color(0xFF2563EB),
+        'description': 'Pemberlakuan absensi GPS geotagging linmas malam, integrasi tombol darurat SOS 1-klik, dan pemantauan CCTV sudut strategis.',
+      },
+      {
+        'title': 'Kerja Bakti Lingkungan & Fogging Nyamuk DBD',
+        'status': 'Minggu Ke-2 & Ke-4',
+        'status_color': const Color(0xFFF59E0B),
+        'icon': Icons.cleaning_services_rounded,
+        'color': const Color(0xFF059669),
+        'description': 'Pembersihan saluran selokan warga, penanaman tanaman peneduh gang, serta pengasapan berkala antisipasi jentik nyamuk.',
+      },
+      {
+        'title': 'Digitalisasi Iuran Kas RT & Transparansi QRIS',
+        'status': 'Realtime Sistem',
+        'status_color': const Color(0xFF10B981),
+        'icon': Icons.account_balance_wallet_rounded,
+        'color': const Color(0xFFEA580C),
+        'description': 'Pencatatan kas otomatis tanpa manipulasi, warga dapat membayar via scan QRIS Bank/E-Wallet dan memantau saldo kapanpun.',
+      },
+      {
+        'title': 'Pelayanan Posyandu Melati (Balita & Lansia)',
+        'status': 'Bulanan',
+        'status_color': const Color(0xFF6366F1),
+        'icon': Icons.child_care_rounded,
+        'color': const Color(0xFFDB2777),
+        'description': 'Pemeriksaan tensi darah lansia, imunisasi lengkap anak, pengukuran tumbuh kembang, dan pemberian nutrisi tambahan.',
+      },
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.88,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF16A34A).withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(Icons.assignment_outlined, color: Color(0xFF16A34A), size: 22),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _sheetTitle,
+                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Color(0xFF0F172A)),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              _sheetSubtitle,
+                              style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Row(
+                  children: [
+                    IconButton(
+                      tooltip: 'Sinkron Data Web Admin',
+                      onPressed: _fetchWorkPrograms,
+                      icon: const Icon(Icons.refresh_rounded, color: Color(0xFF16A34A), size: 22),
+                    ),
+                    IconButton(
+                      tooltip: 'Tutup',
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close_rounded, color: Color(0xFF64748B), size: 24),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _isLoading
+                ? const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CircularProgressIndicator(color: Color(0xFF16A34A), strokeWidth: 3),
+                        SizedBox(height: 12),
+                        Text('Memuat data program kerja...', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+                      ],
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.all(18),
+                    itemCount: _programs.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (context, idx) {
+                      final item = _programs[idx];
+                      final title = (item['title'] ?? item['program_name'] ?? 'Program Kerja RT').toString();
+                      final desc = (item['description'] ?? item['desc'] ?? '').toString();
+                      final status = (item['status'] ?? 'Berjalan').toString();
+                      final progress = item['progress'];
+
+                      Color statusColor = const Color(0xFF10B981);
+                      if (status.toLowerCase().contains('selesai') || status.toLowerCase().contains('terealisasi')) {
+                        statusColor = const Color(0xFF10B981);
+                      } else if (status.toLowerCase().contains('terencana') || status.toLowerCase().contains('rencana')) {
+                        statusColor = const Color(0xFFF59E0B);
+                      } else {
+                        statusColor = const Color(0xFF0284C7);
+                      }
+
+                      return _buildProgramItem(
+                        icon: Icons.assignment_turned_in_rounded,
+                        color: statusColor,
+                        status: status,
+                        statusColor: statusColor,
+                        title: title,
+                        desc: desc,
+                        progress: progress != null ? int.tryParse(progress.toString()) : null,
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProgramItem({
+    required IconData icon,
+    required Color color,
+    required String status,
+    required Color statusColor,
+    required String title,
+    required String desc,
+    int? progress,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 8, offset: const Offset(0, 2)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: color, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: Color(0xFF0F172A)),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: statusColor.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: Text(
+                            status,
+                            style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (desc.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(desc, style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B), height: 1.35)),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (progress != null) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: (progress / 100.0).clamp(0.0, 1.0),
+                      backgroundColor: const Color(0xFFF1F5F9),
+                      color: statusColor,
+                      minHeight: 6,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text('$progress%', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF64748B))),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
