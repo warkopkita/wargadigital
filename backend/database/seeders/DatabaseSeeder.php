@@ -14,6 +14,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Idempotent: aman dijalankan berulang (mis. setiap container Render restart).
+        if (User::where('nik', '3201010101900001')->exists()) {
+            return;
+        }
+
         // 1. Users / Pengurus & Warga
         $admin = User::create([
             'nik' => '3201010101900001',

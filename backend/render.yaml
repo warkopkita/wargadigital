@@ -5,7 +5,7 @@ services:
     dockerfilePath: Dockerfile
     plan: free
     region: singapore
-    healthCheckPath: /api/statistics
+    healthCheckPath: /api/stats
     envVars:
       - key: APP_ENV
         value: production
