@@ -23,24 +23,285 @@
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="warga_digital">
+  <meta name="apple-mobile-web-app-title" content="Warga Tegal-Gede Rt.007 Rw.003">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>warga_digital</title>
+  <title>Warga Tegal-Gede Rt.007 Rw.003</title>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
-  <script src="flutter_bootstrap.js" async></script>
+  <!-- Loading Splash Screen while Flutter Web boots -->
+  <div id="rt-loading-splash" style="position: fixed; inset: 0; z-index: 99990; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; transition: opacity 0.3s ease;">
+    <img src="logo_rt007.png" alt="RT 007" style="width: 88px; height: 88px; border-radius: 50%; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(16,185,129,0.25);" />
+    <div style="font-size: 16px; font-weight: 800; letter-spacing: 0.03em; margin-bottom: 6px;">Warga Digital RT 007</div>
+    <div style="font-size: 12px; color: #94a3b8; margin-bottom: 18px;">Memuat aplikasi, mohon tunggu...</div>
+    <div style="width: 32px; height: 32px; border: 3px solid rgba(16,185,129,0.25); border-top-color: #10b981; border-radius: 50%; animation: rtSpin 0.8s linear infinite;"></div>
+    <style>@keyframes rtSpin { to { transform: rotate(360deg); } }</style>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var s = document.getElementById('rt-loading-splash');
+      if (s) { s.style.opacity = '0'; setTimeout(function(){ s.remove(); }, 300); }
+    });
+    // Pengaman: splash hilang otomatis setelah 8 detik walau Flutter gagal boot
+    setTimeout(function () {
+      var s = document.getElementById('rt-loading-splash');
+      if (s) { s.style.opacity = '0'; setTimeout(function(){ s.remove(); }, 300); }
+    }, 8000);
+  </script>
+
+  <!-- Audio Player for Siren (Hanya berbunyi saat ada sinyal SOS darurat nyata) -->
+  <audio id="rt-siren-player" loop preload="none" src="/assets/sirine_rt007.wav"></audio>
+
+  <!-- Floating Test Siren Button on Mobile App (Disembunyikan agar tidak terpencet tidak sengaja) -->
+  <div
+    id="rt-test-siren-btn"
+    onclick="toggleTestSiren()"
+    style="display: none; position: fixed; bottom: 20px; right: 18px; z-index: 99999; background: #0f172a; color: #34d399; border: 1.5px solid #10b981; padding: 9px 16px; border-radius: 999px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.35); align-items: center; gap: 7px; user-select: none; transition: all 0.2s;"
+  >
+    <span>🔊 Tes Sirine App</span>
+  </div>
+
+  <!-- In-App Emergency Broadcast Modal (SOS) -->
+  <div
+    id="rt-emergency-modal"
+    style="display: none; position: fixed; inset: 0; z-index: 100000; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 18px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;"
+  >
+    <div style="background: #ffffff; border-radius: 22px; max-width: 440px; width: 100%; overflow: hidden; box-shadow: 0 25px 60px rgba(220,38,38,0.55); border: 2.5px solid #dc2626;">
+      <div style="background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%); color: white; padding: 20px 22px; text-align: center;">
+        <div style="font-size: 34px; margin-bottom: 4px;">🚨</div>
+        <h3 style="margin: 0; font-size: 18px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase;">SIARAN DARURAT (SOS WARGA)</h3>
+        <p style="margin: 4px 0 0 0; font-size: 12px; opacity: 0.95;">Sinyal bahaya aktif di lingkungan RT 007 / RW 003</p>
+      </div>
+      <div style="padding: 20px; color: #1e293b;">
+        <div style="background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;">
+          <div style="font-size: 11px; text-transform: uppercase; color: #991b1b; font-weight: 800; margin-bottom: 4px;">Kategori Kedaruratan</div>
+          <div id="sos-type" style="font-size: 15px; font-weight: 900; color: #dc2626;">Keamanan / Maling / Keributan</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.45; margin-bottom: 16px;">
+          <div><strong>👤 Pelapor:</strong> <span id="sos-name">Warga RT 007</span></div>
+          <div><strong>📞 Kontak:</strong> <span id="sos-phone">0812xxxx</span></div>
+          <div><strong>📍 Detail:</strong> <span id="sos-details">-</span></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 9px;">
+          <a
+            id="sos-wa-btn"
+            target="_blank"
+            href="https://api.whatsapp.com/send?phone=6285776299609&text=🚨%20PANGGILAN%20DARURAT%20RT%20007!"
+            style="width: 100%; padding: 12px; background: #25d366; color: white; border: none; border-radius: 11px; font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none; box-shadow: 0 4px 14px rgba(37,211,102,0.35);"
+          >
+            📲 Siarkan Pesan ke WhatsApp Linmas (085776299609)
+          </a>
+          <button id="sos-maps-btn" onclick="openSosMaps()" style="width: 100%; padding: 12px; background: #0284c7; color: white; border: none; border-radius: 11px; font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+            📍 Buka Peta Lokasi (Google Maps)
+          </button>
+          <button onclick="stopSirenAndAcknowledge()" style="width: 100%; padding: 12px; background: #dc2626; color: white; border: none; border-radius: 11px; font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+            🛑 Matikan Sirine & Tangani
+          </button>
+          <button onclick="silenceAudioOnly()" style="width: 100%; padding: 10px; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; border-radius: 11px; font-weight: 700; font-size: 12px; cursor: pointer;">
+            ⏹️ Senyapkan Suara HP Saja
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentSosAlert = null;
+    let isAudioPlaying = false;
+    let vibrateInterval = null;
+    let currentMapsUrl = '';
+
+    function getAudioPlayer() {
+      return document.getElementById('rt-siren-player');
+    }
+
+    function unlockAudioOnInteraction() {
+      // Buka izin Web Audio secara hening (silent) tanpa memutar file sirine
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          const ctx = new AudioContextClass();
+          if (ctx.state === 'suspended') {
+            ctx.resume();
+          }
+        }
+      } catch (e) {}
+
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission();
+      }
+    }
+
+    document.addEventListener('click', unlockAudioOnInteraction, { once: true });
+    document.addEventListener('touchstart', unlockAudioOnInteraction, { once: true });
+
+    function playSiren() {
+      const p = getAudioPlayer();
+      if (p) {
+        p.currentTime = 0;
+        p.loop = true;
+        p.play().catch(e => console.log('Siren play prevented:', e));
+        isAudioPlaying = true;
+      }
+      if (navigator.vibrate) {
+        navigator.vibrate([800, 200, 800, 200, 1200]);
+        if (!vibrateInterval) {
+          vibrateInterval = setInterval(() => {
+            if (navigator.vibrate) navigator.vibrate([800, 200, 800, 200, 1200]);
+          }, 3500);
+        }
+      }
+    }
+
+    function stopSirenSound() {
+      const p = getAudioPlayer();
+      if (p) {
+        p.pause();
+        p.currentTime = 0;
+      }
+      isAudioPlaying = false;
+      if (vibrateInterval) {
+        clearInterval(vibrateInterval);
+        vibrateInterval = null;
+      }
+      if (navigator.vibrate) {
+        navigator.vibrate(0);
+      }
+    }
+
+    function toggleTestSiren() {
+      const btn = document.getElementById('rt-test-siren-btn');
+      if (isAudioPlaying) {
+        stopSirenSound();
+        btn.innerHTML = '<span>🔊 Tes Sirine App</span>';
+        btn.style.background = '#0f172a';
+        btn.style.color = '#34d399';
+        btn.style.borderColor = '#10b981';
+      } else {
+        playSiren();
+        btn.innerHTML = '<span>⏹️ Hentikan Suara</span>';
+        btn.style.background = '#dc2626';
+        btn.style.color = '#ffffff';
+        btn.style.borderColor = '#ffffff';
+        setTimeout(() => {
+          if (isAudioPlaying && !currentSosAlert) {
+            stopSirenSound();
+            btn.innerHTML = '<span>🔊 Tes Sirine App</span>';
+            btn.style.background = '#0f172a';
+            btn.style.color = '#34d399';
+            btn.style.borderColor = '#10b981';
+          }
+        }, 8000);
+      }
+    }
+
+    function showSosModal(data) {
+      currentSosAlert = data;
+      document.getElementById('sos-type').innerText = data.emergency_type || 'Keamanan / Bantuan Darurat';
+      document.getElementById('sos-name').innerText = data.citizen_name || 'Warga RT 007';
+      document.getElementById('sos-phone').innerText = data.citizen_phone || '-';
+      document.getElementById('sos-details').innerText = data.details || 'Permintaan tolong via GPS';
+      
+      const lat = data.location_lat || -6.307200;
+      const lng = data.location_lng || 107.148300;
+      currentMapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+      
+      const waBtn = document.getElementById('sos-wa-btn');
+      if (waBtn) {
+        const linmasPhone = '6285776299609';
+        const msgText = encodeURIComponent(`🚨 *[PANGGILAN DARURAT RT 007]*\n\n• *Pelapor:* ${data.citizen_name || 'Warga'} (${data.citizen_phone || '-'})\n• *Kategori:* ${data.emergency_type || 'SOS'}\n• *Keterangan:* ${data.details || '-'}\n\n📍 *Titik Lokasi GPS:*\n${currentMapsUrl}\n\n🔊 *Suara Sirine HP:*\n${window.location.origin}/assets/sirine_rt007.wav`);
+        waBtn.href = `https://api.whatsapp.com/send?phone=${linmasPhone}&text=${msgText}`;
+      }
+
+      const modal = document.getElementById('rt-emergency-modal');
+      modal.style.display = 'flex';
+      
+      playSiren();
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("🚨 PANGGILAN DARURAT RT 007!", {
+          body: `${data.citizen_name || 'Warga'} butuh bantuan darurat: ${data.emergency_type || 'SOS'}`,
+          icon: "/app/icons/Icon-192.png",
+          requireInteraction: true
+        });
+      }
+    }
+
+    function hideSosModal() {
+      const modal = document.getElementById('rt-emergency-modal');
+      modal.style.display = 'none';
+      currentSosAlert = null;
+      stopSirenSound();
+    }
+
+    function silenceAudioOnly() {
+      stopSirenSound();
+    }
+
+    function openSosMaps() {
+      if (currentMapsUrl) {
+        window.open(currentMapsUrl, '_blank');
+      }
+    }
+
+    async function stopSirenAndAcknowledge() {
+      if (currentSosAlert && currentSosAlert.id) {
+        try {
+          await fetch(`/api/emergency/${currentSosAlert.id}/stop-siren`, { method: 'POST' });
+        } catch(e) {}
+      }
+      hideSosModal();
+    }
+
+    // Emergency Active Polling
+    async function pollEmergencyAlerts() {
+      try {
+        const res = await fetch('/api/emergency/active');
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json.siren_active && json.data) {
+          if (!currentSosAlert || currentSosAlert.id !== json.data.id) {
+            showSosModal(json.data);
+          }
+        } else {
+          if (currentSosAlert && !json.siren_active) {
+            hideSosModal();
+          }
+        }
+      } catch(e) {}
+    }
+
+    setInterval(pollEmergencyAlerts, 3500);
+  </script>
+
+  <script>
+    // Bunuh service worker lama + bersihkan cache-nya (sekali jalan, lalu reload bersih)
+    (function () {
+      var KEY = 'sw-killed-v2';
+      if (!('serviceWorker' in navigator)) return;
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        if (!regs.length && !window.caches) return;
+        var hadSw = regs.length > 0;
+        var work = regs.map(function (r) { return r.unregister(); });
+        if (window.caches) {
+          work.push(caches.keys().then(function (keys) {
+            return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+          }));
+        }
+        return Promise.all(work).then(function () {
+          if (hadSw && !sessionStorage.getItem(KEY)) {
+            sessionStorage.setItem(KEY, '1');
+            location.reload();
+          }
+        });
+      }).catch(function () {});
+    })();
+  </script>
+  <script src="flutter_bootstrap.js?v=1604825762" async></script>
 </body>
 </html>

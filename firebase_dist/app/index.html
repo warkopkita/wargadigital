@@ -280,13 +280,27 @@
   </script>
 
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(function(registrations) {
-        for (let registration of registrations) {
-          registration.unregister();
+    // Bunuh service worker lama + bersihkan cache-nya (sekali jalan, lalu reload bersih)
+    (function () {
+      var KEY = 'sw-killed-v2';
+      if (!('serviceWorker' in navigator)) return;
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        if (!regs.length && !window.caches) return;
+        var hadSw = regs.length > 0;
+        var work = regs.map(function (r) { return r.unregister(); });
+        if (window.caches) {
+          work.push(caches.keys().then(function (keys) {
+            return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+          }));
         }
-      });
-    }
+        return Promise.all(work).then(function () {
+          if (hadSw && !sessionStorage.getItem(KEY)) {
+            sessionStorage.setItem(KEY, '1');
+            location.reload();
+          }
+        });
+      }).catch(function () {});
+    })();
   </script>
   <script src="flutter_bootstrap.js?v=1604825762" async></script>
 </body>
