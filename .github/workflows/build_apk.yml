@@ -3,6 +3,7 @@ name: Build Android APK Release
 on:
   push:
     branches: [ master, main ]
+    tags: [ 'v*' ]
   workflow_dispatch:
 
 jobs:
@@ -41,3 +42,19 @@ jobs:
         with:
           name: WargaDigital-Release-APK
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Rename APK to WargaDigital_RT007.apk
+        run: cp mobile/build/app/outputs/flutter-apk/app-release.apk mobile/build/app/outputs/flutter-apk/WargaDigital_RT007.apk
+
+      - name: Publish APK to GitHub Release (download permanen untuk warga)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: mobile/build/app/outputs/flutter-apk/WargaDigital_RT007.apk
+          fail_on_unmatched_files: true
+          name: WargaDigital ${{ github.ref_name }}
+          body: |
+            Aplikasi WargaDigital RT 007 Tegalgede ${{ github.ref_name }}.
+            Unduh file WargaDigital_RT007.apk di bagian Assets bawah, lalu izinkan "Install from unknown sources" saat memasang.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
