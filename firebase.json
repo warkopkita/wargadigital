@@ -8,6 +8,10 @@
     ],
     "rewrites": [
       {
+        "source": "/api/**",
+        "destination": "https://proxy-analysts-rss-prospective.trycloudflare.com/api/**"
+      },
+      {
         "source": "/app/**",
         "destination": "/app/index.html"
       },
