@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <title>Warga Digital — Portal Desa Cerdas RT 001 / RW 005</title>
+  <title>Warga Tegal-Gede Rt.007 Rw.003 — Portal Pelayanan Warga & Pengurus</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -208,16 +208,11 @@
 
   <div class="hub-container">
     <div class="hub-header">
-      <div class="logo-badge">
-        <svg width="34" height="34" viewBox="0 0 40 40" fill="none">
-          <rect width="40" height="40" rx="10" fill="#10B981" />
-          <circle cx="15" cy="14" r="5" fill="#F97316" />
-          <circle cx="26" cy="14" r="5" fill="#FFFFFF" />
-          <path d="M10 28 C 12 21, 28 21, 30 28" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
-        </svg>
+      <div class="logo-badge" style="width: 74px; height: 74px; background: #ffffff; border-radius: 50%; padding: 3px; border: 3px solid #10B981; box-shadow: 0 10px 25px rgba(0,0,0,0.3);">
+        <img src="/logo_rt007.png" alt="Logo RT 07 RW 03 Tegal Gede" style="width: 100%; height: 100%; object-fit: contain; border-radius: 50%;">
       </div>
-      <h1 class="hub-title">WARGA DIGITAL</h1>
-      <p class="hub-subtitle">Portal Pelayanan Cerdas RT 001 / RW 005 • Desa Sukamaju</p>
+      <h1 class="hub-title">Warga Tegal-Gede</h1>
+      <p class="hub-subtitle">Rt.007 Rw.003 • Sistem Pelayanan Administrasi & Transparansi Lingkungan</p>
     </div>
 
     <div class="hub-grid">
@@ -254,6 +249,12 @@
       </a>
     </div>
 
+    <div style="text-align:center; margin-bottom:18px;">
+      <a href="https://github.com/warkopkita/wargadigital/releases/latest/download/WargaDigital_RT007.apk" style="display:inline-flex; align-items:center; gap:8px; background:#fde047; color:#0f172a; font-weight:800; font-size:0.9rem; text-decoration:none; padding:13px 26px; border-radius:14px; box-shadow:0 10px 24px rgba(0,0,0,0.3);">
+        <span>📥</span><span>Download Aplikasi Android (.APK)</span>
+      </a>
+    </div>
+
     <div class="info-card">
       <div class="info-title">⚡ Login Bebas (NIK / No. WhatsApp / Gmail) • Kata Sandi: password123</div>
       <div class="info-text" style="line-height: 1.6;">
@@ -264,6 +265,11 @@
     </div>
 
     <div class="hub-footer">
+      <div style="margin-bottom: 8px;">
+        <a href="/database-manager" style="color: #6ee7b7; text-decoration: none; font-size: 0.8rem; background: rgba(0,0,0,0.25); padding: 5px 12px; border-radius: 20px; border: 1px solid rgba(110,231,183,0.3); display: inline-flex; align-items: center; gap: 6px;">
+          <span>🗄️</span> <span>Database Control Center (Migrasi & MySQL)</span>
+        </a>
+      </div>
       © 2026 Warga Digital • Sistem Informasi Desa Mandiri Berbasis Cloud
     </div>
   </div>
