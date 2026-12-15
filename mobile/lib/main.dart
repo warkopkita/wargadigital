@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -467,7 +467,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                               ),
                               const SizedBox(height: 3),
                               const Text(
-                                'RT.007 / RW.003 • Desa Pasir Sari',
+                                'RT.007 / RW.003 â€¢ Desa Pasir Sari',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w800,
@@ -860,11 +860,11 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                                             icon: const Icon(Icons.arrow_drop_down, color: Color(0xFF64748B)),
                                             style: const TextStyle(fontSize: 13, color: Color(0xFF0F172A), fontWeight: FontWeight.w600),
                                             items: const [
-                                              DropdownMenuItem(value: 'Kontrak / Sewa Rumah', child: Text('🏡 Kontrak / Sewa Rumah')),
-                                              DropdownMenuItem(value: 'Kost / Mess Karyawan', child: Text('🏢 Kost / Mess Karyawan')),
-                                              DropdownMenuItem(value: 'Bekerja / Usaha Mandiri', child: Text('💼 Bekerja / Usaha Mandiri')),
-                                              DropdownMenuItem(value: 'Ikut Saudara / Keluarga', child: Text('👨‍👩‍👧 Ikut Saudara / Keluarga')),
-                                              DropdownMenuItem(value: 'Tinggal Sementara', child: Text('📦 Tinggal Sementara')),
+                                              DropdownMenuItem(value: 'Kontrak / Sewa Rumah', child: Text('ðŸ¡ Kontrak / Sewa Rumah')),
+                                              DropdownMenuItem(value: 'Kost / Mess Karyawan', child: Text('ðŸ¢ Kost / Mess Karyawan')),
+                                              DropdownMenuItem(value: 'Bekerja / Usaha Mandiri', child: Text('ðŸ’¼ Bekerja / Usaha Mandiri')),
+                                              DropdownMenuItem(value: 'Ikut Saudara / Keluarga', child: Text('ðŸ‘¨â€ðŸ‘©â€ðŸ‘§ Ikut Saudara / Keluarga')),
+                                              DropdownMenuItem(value: 'Tinggal Sementara', child: Text('ðŸ“¦ Tinggal Sementara')),
                                             ],
                                             onChanged: (val) {
                                               if (val != null) setState(() => selectedStayPurpose = val);
@@ -1004,7 +1004,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                         const Divider(height: 1, color: Color(0xFFE2E8F0)),
                         const SizedBox(height: 12),
 
-                        // 🚨 TOMBOL SOS DARURAT (COMPACT / DIPERKECIL SESUAI PERMINTAAN)
+                        // ðŸš¨ TOMBOL SOS DARURAT (COMPACT / DIPERKECIL SESUAI PERMINTAAN)
                         Container(
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
@@ -1035,11 +1035,11 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            '🚨 Tombol SOS Darurat (1-Klik GPS)',
+                                            'ðŸš¨ Tombol SOS Darurat (1-Klik GPS)',
                                             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11.5),
                                           ),
                                           Text(
-                                            'Maling / Kebakaran / Medis • Tanpa Login',
+                                            'Maling / Kebakaran / Medis â€¢ Tanpa Login',
                                             style: TextStyle(color: Colors.white70, fontSize: 9.5),
                                           ),
                                         ],
@@ -1065,7 +1065,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
 
                         const SizedBox(height: 10),
 
-                        // 💬 KARTU LAYANAN CS & HOTLINE RT 007 (COMPACT / DIPERKECIL)
+                        // ðŸ’¬ KARTU LAYANAN CS & HOTLINE RT 007 (COMPACT / DIPERKECIL)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                           decoration: BoxDecoration(
@@ -1086,7 +1086,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                                       style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
                                     ),
                                     Text(
-                                      'Siaga 24 Jam • 0895-6365-19207',
+                                      'Siaga 24 Jam â€¢ 0895-6365-19207',
                                       style: TextStyle(fontSize: 9, color: Color(0xFF64748B)),
                                     ),
                                   ],
@@ -1165,7 +1165,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
 
                         const SizedBox(height: 10),
 
-                        // 📥 DOWNLOAD APK — paling bawah kartu login (unduh aplikasi Android resmi)
+                        // ðŸ“¥ DOWNLOAD APK â€” paling bawah kartu login (unduh aplikasi Android resmi)
                         Material(
                           color: Colors.transparent,
                           child: InkWell(
@@ -1200,7 +1200,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                                   Icon(Icons.android_rounded, color: Colors.white, size: 18),
                                   SizedBox(width: 8),
                                   Text(
-                                    '📥 Download Aplikasi Android (.APK)',
+                                    'ðŸ“¥ Download Aplikasi Android (.APK)',
                                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5),
                                   ),
                                 ],
@@ -1216,7 +1216,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                   // Footer
                   const Center(
                     child: Text(
-                      '© 2026 WARGA tegal-gede 007 • Dikembangkan untuk Pemerintahan Lingkungan & Pengurus RT/RW',
+                      'Â© 2026 WARGA tegal-gede 007 â€¢ Dikembangkan untuk Pemerintahan Lingkungan & Pengurus RT/RW',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 11,
@@ -1887,7 +1887,7 @@ class HomeDashboardPage extends StatelessWidget {
                                   ),
                                   SizedBox(width: 6),
                                   Text(
-                                    '● LIVE',
+                                    'â— LIVE',
                                     style: TextStyle(color: Color(0xFF22C55E), fontSize: 10, fontWeight: FontWeight.w900),
                                   ),
                                 ],
@@ -2116,7 +2116,7 @@ class HomeDashboardPage extends StatelessWidget {
                   _buildVideoActivityCard(
                     context,
                     title: 'Kerja Bakti Bersama & Perbaikan Saluran Air RT 01',
-                    category: 'Kegiatan Warga • Video Liputan',
+                    category: 'Kegiatan Warga â€¢ Video Liputan',
                     duration: '02:45',
                     views: '158x ditonton',
                     date: '12 Okt 2026',
@@ -2132,7 +2132,7 @@ class HomeDashboardPage extends StatelessWidget {
                   _buildPhotoActivityCard(
                     context,
                     title: 'Pelaksanaan Posyandu Balita Melati & Vitamin A',
-                    category: 'Kesehatan • Galeri Foto',
+                    category: 'Kesehatan â€¢ Galeri Foto',
                     photoCount: '14 Foto',
                     date: '10 Okt 2026',
                     location: 'Balai RW.003',
@@ -2260,38 +2260,38 @@ class HomeDashboardPage extends StatelessWidget {
   static String _getRoleBadgeText(String? role) {
     switch (role) {
       case 'rt':
-        return '🎖️ KETUA RT.007 (PEMBINA)';
+        return 'ðŸŽ–ï¸ KETUA RT.007 (PEMBINA)';
       case 'rw':
-        return '🎖️ KETUA RW.003';
+        return 'ðŸŽ–ï¸ KETUA RW.003';
       case 'admin':
-        return '⚡ KETUA PELAKSANA RT';
+        return 'âš¡ KETUA PELAKSANA RT';
       case 'wakil':
-        return '🤝 WAKIL KETUA PELAKSANA';
+        return 'ðŸ¤ WAKIL KETUA PELAKSANA';
       case 'sekretaris':
-        return '📝 SEKRETARIS RT';
+        return 'ðŸ“ SEKRETARIS RT';
       case 'sub_admin':
       case 'subadmin':
-        return '📋 SUB ADMIN / STAF RT';
+        return 'ðŸ“‹ SUB ADMIN / STAF RT';
       case 'bendahara':
-        return '💰 BENDAHARA KAS RT';
+        return 'ðŸ’° BENDAHARA KAS RT';
       case 'linmas':
-        return '👮 PETUGAS LINMAS / RONDA';
+        return 'ðŸ‘® PETUGAS LINMAS / RONDA';
       case 'kebersihan':
-        return '🧹 SEKSI KEBERSIHAN RT';
+        return 'ðŸ§¹ SEKSI KEBERSIHAN RT';
       case 'keagamaan':
-        return '🕌 SEKSI KEAGAMAAN & SOSIAL';
+        return 'ðŸ•Œ SEKSI KEAGAMAAN & SOSIAL';
       case 'kegiatan':
-        return '⚽ SEKSI KEGIATAN & OLAHRAGA';
+        return 'âš½ SEKSI KEGIATAN & OLAHRAGA';
       case 'dokumentasi':
-        return '📸 SEKSI DOKUMENTASI & IT';
+        return 'ðŸ“¸ SEKSI DOKUMENTASI & IT';
       case 'pemuda':
-        return '🚀 TIM PELAKSANA / PEMUDA';
+        return 'ðŸš€ TIM PELAKSANA / PEMUDA';
       case 'penasihat':
-        return '🏛️ PENASIHAT LINGKUNGAN';
+        return 'ðŸ›ï¸ PENASIHAT LINGKUNGAN';
       case 'posyandu':
-        return '👶 KADER POSYANDU MELATI';
+        return 'ðŸ‘¶ KADER POSYANDU MELATI';
       default:
-        return '👤 WARGA TERVERIFIKASI RT.007';
+        return 'ðŸ‘¤ WARGA TERVERIFIKASI RT.007';
     }
   }
 
@@ -2718,7 +2718,7 @@ class HomeDashboardPage extends StatelessWidget {
               Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626), size: 28),
               SizedBox(width: 8),
               Expanded(
-                child: Text('🚨 Sinyal Darurat (SOS RT 007)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF991B1B))),
+                child: Text('ðŸš¨ Sinyal Darurat (SOS RT 007)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF991B1B))),
               ),
             ],
           ),
@@ -2747,10 +2747,10 @@ class HomeDashboardPage extends StatelessWidget {
                     value: selectedType,
                     isExpanded: true,
                     items: const [
-                      DropdownMenuItem(value: 'Keamanan / Maling', child: Text('👮 Keamanan / Maling / Keributan')),
-                      DropdownMenuItem(value: 'Medis / Warga Sakit', child: Text('🚑 Medis / Ambulans / Sakit Kritis')),
-                      DropdownMenuItem(value: 'Kebakaran / Bencana', child: Text('🚒 Kebakaran / Bencana Alam')),
-                      DropdownMenuItem(value: 'Kedaruratan Lingkungan', child: Text('⚠️ Kedaruratan Lingkungan Lainnya')),
+                      DropdownMenuItem(value: 'Keamanan / Maling', child: Text('ðŸ‘® Keamanan / Maling / Keributan')),
+                      DropdownMenuItem(value: 'Medis / Warga Sakit', child: Text('ðŸš‘ Medis / Ambulans / Sakit Kritis')),
+                      DropdownMenuItem(value: 'Kebakaran / Bencana', child: Text('ðŸš’ Kebakaran / Bencana Alam')),
+                      DropdownMenuItem(value: 'Kedaruratan Lingkungan', child: Text('âš ï¸ Kedaruratan Lingkungan Lainnya')),
                     ],
                     onChanged: (val) {
                       if (val != null) setDialogState(() => selectedType = val);
@@ -2840,7 +2840,7 @@ class HomeDashboardPage extends StatelessWidget {
                 } catch (_) {}
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('🚨 SINYAL DARURAT DIAKTIFKAN! Pengurus RT & Pos Linmas sedang bergerak ke lokasi Anda.'),
+                    content: Text('ðŸš¨ SINYAL DARURAT DIAKTIFKAN! Pengurus RT & Pos Linmas sedang bergerak ke lokasi Anda.'),
                     backgroundColor: Color(0xFFDC2626),
                     duration: Duration(seconds: 5),
                   ),
@@ -3202,7 +3202,7 @@ class HomeDashboardPage extends StatelessWidget {
                       const SizedBox(width: 3),
                       Expanded(
                         child: Text(
-                          '$location • $date',
+                          '$location â€¢ $date',
                           style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -3328,13 +3328,13 @@ class HomeDashboardPage extends StatelessWidget {
                       const SizedBox(width: 3),
                       Expanded(
                         child: Text(
-                          '$location • $date',
+                          '$location â€¢ $date',
                           style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       const Text(
-                        'Ketuk lihat foto →',
+                        'Ketuk lihat foto â†’',
                         style: TextStyle(fontSize: 11, color: Color(0xFF16A34A), fontWeight: FontWeight.w600),
                       ),
                     ],
@@ -3478,7 +3478,7 @@ class HomeDashboardPage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text('🗓️ $date', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                        Text('ðŸ—“ï¸ $date', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -3612,7 +3612,7 @@ class HomeDashboardPage extends StatelessWidget {
                       children: [
                         const Icon(Icons.location_on_outlined, color: Color(0xFFEA580C), size: 16),
                         const SizedBox(width: 4),
-                        Text('$location • $date', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                        Text('$location â€¢ $date', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -3645,14 +3645,14 @@ class HomeDashboardPage extends StatelessWidget {
           controller: scrollController,
           padding: const EdgeInsets.all(20),
           children: [
-            const Text('📸 Galeri & Video Kegiatan Kampung', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+            const Text('ðŸ“¸ Galeri & Video Kegiatan Kampung', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
             const SizedBox(height: 6),
             const Text('Seluruh arsip video dokumentasi dan foto gotong royong warga RT.007 / RW.003.', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
             const SizedBox(height: 16),
             _buildVideoActivityCard(
               context,
               title: 'Kerja Bakti Bersama & Perbaikan Saluran Air RT 01',
-              category: 'Kegiatan Warga • Video Liputan',
+              category: 'Kegiatan Warga â€¢ Video Liputan',
               duration: '02:45',
               views: '158x ditonton',
               date: '12 Okt 2026',
@@ -3665,7 +3665,7 @@ class HomeDashboardPage extends StatelessWidget {
             _buildPhotoActivityCard(
               context,
               title: 'Pelaksanaan Posyandu Balita Melati & Vitamin A',
-              category: 'Kesehatan • Galeri Foto',
+              category: 'Kesehatan â€¢ Galeri Foto',
               photoCount: '14 Foto',
               date: '10 Okt 2026',
               location: 'Balai RW.003',
@@ -3776,7 +3776,7 @@ class AgendaKegiatanPage extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         backgroundColor: Color(0xFF15803D),
-        content: Text('✅ Presensi Ronda GPS Berhasil! Lokasi koordinat Anda tercatat hadir di dashboard RT.'),
+        content: Text('âœ… Presensi Ronda GPS Berhasil! Lokasi koordinat Anda tercatat hadir di dashboard RT.'),
       ),
     );
   }
@@ -3850,10 +3850,10 @@ class AgendaKegiatanPage extends StatelessWidget {
                       isExpanded: true,
                       value: selectedStatus,
                       items: const [
-                        DropdownMenuItem(value: 'Aman Kondusif', child: Text('🟢 Aman Kondusif')),
-                        DropdownMenuItem(value: 'Pintu Portal Terkunci', child: Text('🔵 Pintu Portal Terkunci')),
-                        DropdownMenuItem(value: 'Lampu Jalan Padam', child: Text('🟡 Lampu Jalan Padam')),
-                        DropdownMenuItem(value: 'Waspada', child: Text('🔴 Waspada / Kerumunan')),
+                        DropdownMenuItem(value: 'Aman Kondusif', child: Text('ðŸŸ¢ Aman Kondusif')),
+                        DropdownMenuItem(value: 'Pintu Portal Terkunci', child: Text('ðŸ”µ Pintu Portal Terkunci')),
+                        DropdownMenuItem(value: 'Lampu Jalan Padam', child: Text('ðŸŸ¡ Lampu Jalan Padam')),
+                        DropdownMenuItem(value: 'Waspada', child: Text('ðŸ”´ Waspada / Kerumunan')),
                       ],
                       onChanged: (val) {
                         if (val != null) setDialogState(() => selectedStatus = val);
@@ -3906,7 +3906,7 @@ class AgendaKegiatanPage extends StatelessWidget {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     backgroundColor: const Color(0xFF15803D),
-                    content: Text('✅ Checkpoint $selectedCode Berhasil Diverifikasi! Laporan kondisi telah tercatat di dashboard RT.'),
+                    content: Text('âœ… Checkpoint $selectedCode Berhasil Diverifikasi! Laporan kondisi telah tercatat di dashboard RT.'),
                   ),
                 );
               },
@@ -4028,7 +4028,7 @@ class AgendaKegiatanPage extends StatelessWidget {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     backgroundColor: Color(0xFF0369A1),
-                    content: Text('✅ Permohonan Berhasil Dikirim! Pengurus RT akan meninjau dan memperbarui jadwal.'),
+                    content: Text('âœ… Permohonan Berhasil Dikirim! Pengurus RT akan meninjau dan memperbarui jadwal.'),
                   ),
                 );
               },
@@ -4105,7 +4105,7 @@ class AgendaKegiatanPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    '📍 Pos Ronda Utama RT.007 • Terkunci Geotagging Valid',
+                    'ðŸ“ Pos Ronda Utama RT.007 â€¢ Terkunci Geotagging Valid',
                     style: TextStyle(color: Colors.white70, fontSize: 11),
                   ),
                   const SizedBox(height: 16),
@@ -4232,7 +4232,7 @@ class AgendaKegiatanPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Regu A • Pos Ronda Utama RT.007',
+                  'Regu A â€¢ Pos Ronda Utama RT.007',
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF1E293B)),
                 ),
                 const SizedBox(height: 4),
@@ -4324,7 +4324,7 @@ class AgendaKegiatanPage extends StatelessWidget {
           const SizedBox(height: 10),
 
           _buildAgendaCard(
-            date: 'Sabtu, 17 Okt 2026 • 08:30 WIB',
+            date: 'Sabtu, 17 Okt 2026 â€¢ 08:30 WIB',
             title: 'Posyandu Balita & Lansia Melati',
             location: 'Balai RW.003',
             badge: 'Kesehatan',
@@ -4332,7 +4332,7 @@ class AgendaKegiatanPage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _buildAgendaCard(
-            date: 'Minggu, 25 Okt 2026 • 07:00 WIB',
+            date: 'Minggu, 25 Okt 2026 â€¢ 07:00 WIB',
             title: 'Kerja Bakti Saluran Selokan',
             location: 'Area RT.007 / RW.003',
             badge: 'Gotong Royong',
@@ -4880,7 +4880,7 @@ class _ProfilWargaPageState extends State<ProfilWargaPage> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'NIK: ${m['nik']} • ${m['occupation'] ?? 'Belum Bekerja'}',
+                                    'NIK: ${m['nik']} â€¢ ${m['occupation'] ?? 'Belum Bekerja'}',
                                     style: const TextStyle(fontSize: 10, color: Color(0xFF64748B)),
                                   ),
                                 ],
@@ -5236,7 +5236,7 @@ class _KasPaymentModalSheetState extends State<KasPaymentModalSheet> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('✓ Pembayaran tunai diterima & Kuitansi resmi langsung terbit!'),
+                content: Text('âœ“ Pembayaran tunai diterima & Kuitansi resmi langsung terbit!'),
                 backgroundColor: Color(0xFF16A34A),
               ),
             );
@@ -5270,8 +5270,8 @@ class _KasPaymentModalSheetState extends State<KasPaymentModalSheet> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(isCash
-                  ? '✓ Pembayaran Tunai dilaporkan! Segera serahkan uang tunai fisik ke Bendahara RT.'
-                  : '✓ Bukti transfer berhasil diunggah! Status: Menunggu Verifikasi'),
+                  ? 'âœ“ Pembayaran Tunai dilaporkan! Segera serahkan uang tunai fisik ke Bendahara RT.'
+                  : 'âœ“ Bukti transfer berhasil diunggah! Status: Menunggu Verifikasi'),
               backgroundColor: const Color(0xFF16A34A),
             ),
           );
@@ -5514,8 +5514,8 @@ class _KasPaymentModalSheetState extends State<KasPaymentModalSheet> {
     final amount = _bill!['amount'] ?? 25000;
     final paymentMethod = _payment?['payment_method'] ?? 'cash';
     final methodLabel = paymentMethod == 'cash'
-        ? '💵 Tunai / Cash (Langsung ke Bendahara)'
-        : (paymentMethod == 'qris_static' ? '📱 QRIS Statis RT (Rp 0 Admin)' : '🏦 Transfer Bank BCA');
+        ? 'ðŸ’µ Tunai / Cash (Langsung ke Bendahara)'
+        : (paymentMethod == 'qris_static' ? 'ðŸ“± QRIS Statis RT (Rp 0 Admin)' : 'ðŸ¦ Transfer Bank BCA');
 
     return Column(
       children: [
@@ -5776,7 +5776,7 @@ class _KasPaymentModalSheetState extends State<KasPaymentModalSheet> {
                   ),
                   child: Center(
                     child: Text(
-                      '📱 QRIS',
+                      'ðŸ“± QRIS',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 12,
@@ -5804,7 +5804,7 @@ class _KasPaymentModalSheetState extends State<KasPaymentModalSheet> {
                   ),
                   child: Center(
                     child: Text(
-                      '🏦 Bank BCA',
+                      'ðŸ¦ Bank BCA',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 12,
@@ -5833,7 +5833,7 @@ class _KasPaymentModalSheetState extends State<KasPaymentModalSheet> {
                     ),
                     child: Center(
                       child: Text(
-                        '💵 Terima Tunai',
+                        'ðŸ’µ Terima Tunai',
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 11.5,
@@ -5864,7 +5864,7 @@ class _KasPaymentModalSheetState extends State<KasPaymentModalSheet> {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '💡 Ingin bayar tunai (cash)? Silakan serahkan uang tunai langsung ke Bendahara RT (Ibu Siti Aminah) di Pos RT / Rumah No. 12. Bendahara yang berwenang mencatat dan kuitansi resmi ber-QR Anda otomatis terbit.',
+                    'ðŸ’¡ Ingin bayar tunai (cash)? Silakan serahkan uang tunai langsung ke Bendahara RT (Ibu Siti Aminah) di Pos RT / Rumah No. 12. Bendahara yang berwenang mencatat dan kuitansi resmi ber-QR Anda otomatis terbit.',
                     style: TextStyle(fontSize: 11, color: Color(0xFF15803D), height: 1.35),
                   ),
                 ),
@@ -6455,7 +6455,7 @@ class _KasPaymentModalSheetState extends State<KasPaymentModalSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(t['title'] ?? 'Transaksi Kas', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF1E293B))),
-                        Text('${t['transaction_date']} • ${t['recorder_name'] ?? 'Pengurus'}', style: const TextStyle(fontSize: 10, color: Color(0xFF64748B))),
+                        Text('${t['transaction_date']} â€¢ ${t['recorder_name'] ?? 'Pengurus'}', style: const TextStyle(fontSize: 10, color: Color(0xFF64748B))),
                       ],
                     ),
                   ),
@@ -6590,7 +6590,7 @@ class _AduanWargaModalSheetState extends State<AduanWargaModalSheet> {
       'category_label': 'Lampu Jalan (PJU)',
       'title': 'Lampu Penerangan Jalan Gang Melati 3 Padam Total',
       'location': 'Jl. Melati Gang 3, Depan Pos Ronda Barat',
-      'date': '14 Okt 2026 • 19:20 WIB',
+      'date': '14 Okt 2026 â€¢ 19:20 WIB',
       'reporter': 'Budi Santoso',
       'is_anonymous': false,
       'status': 'ditindak',
@@ -6606,7 +6606,7 @@ class _AduanWargaModalSheetState extends State<AduanWargaModalSheet> {
       'category_label': 'Sampah & Kebersihan',
       'title': 'Tumpukan Sampah Menumpuk di Sudut Lapangan Voli',
       'location': 'Area Pojok Barat Lapangan Voli RT.007',
-      'date': '12 Okt 2026 • 08:15 WIB',
+      'date': '12 Okt 2026 â€¢ 08:15 WIB',
       'reporter': 'Warga Anonim',
       'is_anonymous': true,
       'status': 'selesai',
@@ -6622,7 +6622,7 @@ class _AduanWargaModalSheetState extends State<AduanWargaModalSheet> {
       'category_label': 'Drainase & Got',
       'title': 'Saluran Air Gang Melati 1 Mampet Pasca Hujan Lebat',
       'location': 'Gang Melati 1 No. 04',
-      'date': '13 Okt 2026 • 16:40 WIB',
+      'date': '13 Okt 2026 â€¢ 16:40 WIB',
       'reporter': 'Siti Aminah',
       'is_anonymous': false,
       'status': 'dilaporkan',
@@ -6687,7 +6687,7 @@ class _AduanWargaModalSheetState extends State<AduanWargaModalSheet> {
         'category_label': catObj['label'],
         'title': _titleController.text.trim(),
         'location': _locationController.text.trim(),
-        'date': 'Hari ini • Baru saja',
+        'date': 'Hari ini â€¢ Baru saja',
         'reporter': _isAnonymous ? 'Warga Anonim' : 'Budi Santoso',
         'is_anonymous': _isAnonymous,
         'status': 'dilaporkan',
@@ -7064,7 +7064,7 @@ class _AduanWargaModalSheetState extends State<AduanWargaModalSheet> {
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'GPS Terkunci: RT.007 (-6.2088, 106.8456) • Akurasi 3 meter',
+                  'GPS Terkunci: RT.007 (-6.2088, 106.8456) â€¢ Akurasi 3 meter',
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF166534)),
                 ),
               ),
@@ -7133,7 +7133,7 @@ class _AduanWargaModalSheetState extends State<AduanWargaModalSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: const [
                             Text('foto_bukti_lampu_padam.jpg', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                            Text('1.4 MB • Geotagged GPS Otomatis', style: TextStyle(fontSize: 10, color: Color(0xFF16A34A))),
+                            Text('1.4 MB â€¢ Geotagged GPS Otomatis', style: TextStyle(fontSize: 10, color: Color(0xFF16A34A))),
                           ],
                         ),
                       ),
@@ -7151,7 +7151,7 @@ class _AduanWargaModalSheetState extends State<AduanWargaModalSheet> {
                       onPressed: () {
                         setState(() => _hasPhotoAttached = true);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('📸 Kamera dibuka: Foto bukti berhasil diambil!')),
+                          const SnackBar(content: Text('ðŸ“¸ Kamera dibuka: Foto bukti berhasil diambil!')),
                         );
                       },
                       style: OutlinedButton.styleFrom(
@@ -7170,7 +7170,7 @@ class _AduanWargaModalSheetState extends State<AduanWargaModalSheet> {
                       onPressed: () {
                         setState(() => _hasPhotoAttached = true);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('🖼️ Galeri dibuka: Foto bukti dipilih!')),
+                          const SnackBar(content: Text('ðŸ–¼ï¸ Galeri dibuka: Foto bukti dipilih!')),
                         );
                       },
                       style: OutlinedButton.styleFrom(
@@ -7313,11 +7313,11 @@ class _AduanWargaModalSheetState extends State<AduanWargaModalSheet> {
             children: [
               _buildFilterChip('all', 'Semua (${_complaints.length})'),
               const SizedBox(width: 6),
-              _buildFilterChip('ditindak', '🔧 Diproses'),
+              _buildFilterChip('ditindak', 'ðŸ”§ Diproses'),
               const SizedBox(width: 6),
-              _buildFilterChip('dilaporkan', '⏳ Menunggu'),
+              _buildFilterChip('dilaporkan', 'â³ Menunggu'),
               const SizedBox(width: 6),
-              _buildFilterChip('selesai', '✅ Selesai'),
+              _buildFilterChip('selesai', 'âœ… Selesai'),
             ],
           ),
         ),
@@ -7460,7 +7460,7 @@ class _AduanWargaModalSheetState extends State<AduanWargaModalSheet> {
               const Icon(Icons.access_time_rounded, color: Color(0xFF94A3B8), size: 13),
               const SizedBox(width: 3),
               Text(
-                '${item['date']} • Pelapor: ${item['reporter']}',
+                '${item['date']} â€¢ Pelapor: ${item['reporter']}',
                 style: const TextStyle(fontSize: 10, color: Color(0xFF94A3B8)),
               ),
             ],
@@ -8194,7 +8194,7 @@ class _SearchLayananModalSheetState extends State<SearchLayananModalSheet> {
           HomeDashboardPage._openVideoPlayerModal(
             ctx,
             title: 'Kerja Bakti Bersama & Perbaikan Saluran Air RT 01',
-            category: 'Kegiatan Warga • Video Liputan',
+            category: 'Kegiatan Warga â€¢ Video Liputan',
             duration: '02:45',
             date: '12 Okt 2026',
             location: 'Pos Ronda Barat RT.007',
@@ -8216,7 +8216,7 @@ class _SearchLayananModalSheetState extends State<SearchLayananModalSheet> {
           HomeDashboardPage._openPhotoGalleryModal(
             ctx,
             title: 'Pelaksanaan Posyandu Balita Melati & Vitamin A',
-            category: 'Kesehatan • Galeri Foto',
+            category: 'Kesehatan â€¢ Galeri Foto',
             photoCount: '14 Foto',
             date: '10 Okt 2026',
             location: 'Balai RW.003',
@@ -8604,7 +8604,7 @@ class _CctvModalSheetState extends State<CctvModalSheet> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('🔒 Akses Khusus: Pengurus RT & Linmas', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.bold)),
+                const Text('ðŸ”’ Akses Khusus: Pengurus RT & Linmas', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.bold)),
                 Text('${_summary['online_cameras'] ?? 4} Online', style: const TextStyle(color: Color(0xFF22C55E), fontSize: 11, fontWeight: FontWeight.w800)),
               ],
             ),
@@ -8675,7 +8675,7 @@ class _CctvModalSheetState extends State<CctvModalSheet> {
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                         decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(4)),
-                                        child: const Text('● LIVE', style: TextStyle(color: Color(0xFF22C55E), fontSize: 10, fontWeight: FontWeight.w900)),
+                                        child: const Text('â— LIVE', style: TextStyle(color: Color(0xFF22C55E), fontSize: 10, fontWeight: FontWeight.w900)),
                                       ),
                                     ),
                                     Positioned(
@@ -9482,21 +9482,21 @@ class BeritaModalSheet extends StatelessWidget {
   final List<Map<String, dynamic>> _newsList = const [
     {
       'title': 'Kerja Bakti Bersama Menyambut Musim Hujan',
-      'date': '2 hari lalu • 16 Okt 2026',
+      'date': '2 hari lalu â€¢ 16 Okt 2026',
       'category': 'Lingkungan',
       'author': 'Pengurus RT.007',
       'content': 'Seluruh warga diimbau hadir membawa peralatan kebersihan untuk membersihkan saluran selokan, memangkas ranting pohon yang rawan tumbang, dan membersihkan area pos ronda bersama. Konsumsi kopi dan snack disediakan pengurus.',
     },
     {
       'title': 'Jadwal Imunisasi Balita & Vitamin A Posyandu Melati',
-      'date': 'Kemarin • 17 Okt 2026',
+      'date': 'Kemarin â€¢ 17 Okt 2026',
       'category': 'Kesehatan',
       'author': 'Kader Posyandu RW 05',
       'content': 'Pelayanan penimbangan berat badan, pengukuran tinggi badan, imunisasi polio, campak, serta pembagian kapsul vitamin A bagi balita usia 6-59 bulan akan diadakan di Balai Warga RW 05 mulai pukul 08.30 WIB.',
     },
     {
       'title': 'Peremajaan Lampu Penerangan Gang RT 01',
-      'date': 'Hari ini • 18 Okt 2026',
+      'date': 'Hari ini â€¢ 18 Okt 2026',
       'category': 'Fasilitas',
       'author': 'Seksi Pembangunan',
       'content': 'Telah dipasang 6 unit lampu LED tenaga surya baru di sepanjang gang blok B dan jalan belakang pos kamling untuk meningkatkan keamanan dan penerangan warga di malam hari.',
@@ -9565,7 +9565,7 @@ class BeritaModalSheet extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('${news['date']} • ${news['author']}', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B), fontWeight: FontWeight.bold)),
+                                Text('${news['date']} â€¢ ${news['author']}', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B), fontWeight: FontWeight.bold)),
                                 const SizedBox(height: 10),
                                 Text(news['content'] ?? '', style: const TextStyle(fontSize: 13, color: Color(0xFF334155), height: 1.5)),
                               ],
@@ -9675,11 +9675,11 @@ class PosyanduModalSheet extends StatelessWidget {
                     child: const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('🗓️ Jadwal Posyandu Terdekat', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Color(0xFF9F1239))),
+                        Text('ðŸ—“ï¸ Jadwal Posyandu Terdekat', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Color(0xFF9F1239))),
                         SizedBox(height: 6),
-                        Text('Sabtu, 24 Oktober 2026 • 08.30 - 11.30 WIB', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A))),
+                        Text('Sabtu, 24 Oktober 2026 â€¢ 08.30 - 11.30 WIB', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A))),
                         SizedBox(height: 4),
-                        Text('📍 Lokasi: Balai RW.003 (Samping Pos Ronda)', style: TextStyle(fontSize: 12, color: Color(0xFF475569))),
+                        Text('ðŸ“ Lokasi: Balai RW.003 (Samping Pos Ronda)', style: TextStyle(fontSize: 12, color: Color(0xFF475569))),
                         SizedBox(height: 8),
                         Text('Program: Penimbangan BB/TB balita, cek tensi lansia, PMT gizi seimbang, dan vitamin A.', style: TextStyle(fontSize: 11, color: Color(0xFF475569))),
                       ],
@@ -9820,7 +9820,7 @@ class _AbsenLinmasModalSheetState extends State<AbsenLinmasModalSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             backgroundColor: Color(0xFF15803D),
-            content: Text('✅ Presensi Linmas di Tempat Berhasil! Koordinat Pos Ronda RT.007 terverifikasi sah.'),
+            content: Text('âœ… Presensi Linmas di Tempat Berhasil! Koordinat Pos Ronda RT.007 terverifikasi sah.'),
           ),
         );
         Navigator.pop(context);
@@ -9860,7 +9860,7 @@ class _AbsenLinmasModalSheetState extends State<AbsenLinmasModalSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             backgroundColor: Color(0xFF15803D),
-            content: Text('✅ Laporan situasi pos ronda berhasil dikirimkan ke RT!'),
+            content: Text('âœ… Laporan situasi pos ronda berhasil dikirimkan ke RT!'),
           ),
         );
         _situationDetailsController.clear();
@@ -9889,7 +9889,7 @@ class _AbsenLinmasModalSheetState extends State<AbsenLinmasModalSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             backgroundColor: Color(0xFF15803D),
-            content: Text('✓ Laporan situasi pos telah diverifikasi oleh Ketua RT!'),
+            content: Text('âœ“ Laporan situasi pos telah diverifikasi oleh Ketua RT!'),
           ),
         );
         await _fetchSituationLogs();
@@ -9935,11 +9935,11 @@ class _AbsenLinmasModalSheetState extends State<AbsenLinmasModalSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '🛡️ Absensi Linmas di Tempat',
+                        'ðŸ›¡ï¸ Absensi Linmas di Tempat',
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
                       ),
                       Text(
-                        'Pos Ronda RT.007 • Khusus Linmas & Pengurus RT',
+                        'Pos Ronda RT.007 â€¢ Khusus Linmas & Pengurus RT',
                         style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
                       ),
                     ],
@@ -10049,7 +10049,7 @@ class _AbsenLinmasModalSheetState extends State<AbsenLinmasModalSheet> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Radius 15 meter • Titik GPS: -6.2087634, 106.8455990 • Absensi sah di tempat dinas.',
+                'Radius 15 meter â€¢ Titik GPS: -6.2087634, 106.8455990 â€¢ Absensi sah di tempat dinas.',
                 style: TextStyle(fontSize: 11, color: Color(0xFF15803D)),
               ),
             ],
@@ -10170,9 +10170,9 @@ class _AbsenLinmasModalSheetState extends State<AbsenLinmasModalSheet> {
                     isExpanded: true,
                     value: _selectedStatus,
                     items: const [
-                      DropdownMenuItem(value: 'aman', child: Text('🟢 Aman & Kondusif')),
-                      DropdownMenuItem(value: 'waspada', child: Text('🟡 Waspada / Keramaian')),
-                      DropdownMenuItem(value: 'darurat', child: Text('🔴 Butuh Bantuan Pengurus RT')),
+                      DropdownMenuItem(value: 'aman', child: Text('ðŸŸ¢ Aman & Kondusif')),
+                      DropdownMenuItem(value: 'waspada', child: Text('ðŸŸ¡ Waspada / Keramaian')),
+                      DropdownMenuItem(value: 'darurat', child: Text('ðŸ”´ Butuh Bantuan Pengurus RT')),
                     ],
                     onChanged: (val) {
                       if (val != null) setState(() => _selectedStatus = val);
@@ -10270,9 +10270,9 @@ class _AbsenLinmasModalSheetState extends State<AbsenLinmasModalSheet> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('${log['officer_name']} • ${log['logged_time'] ?? ''}', style: const TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
+                      Text('${log['officer_name']} â€¢ ${log['logged_time'] ?? ''}', style: const TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
                       if (isVerified)
-                        Text('✓ Terverifikasi RT', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF16A34A)))
+                        Text('âœ“ Terverifikasi RT', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF16A34A)))
                       else if (isStaff)
                         InkWell(
                           onTap: () => _verifyLog(log['id']),
@@ -10399,7 +10399,7 @@ class _MbgBansosModalSheetState extends State<MbgBansosModalSheet> with SingleTi
       final res = await http.post(Uri.parse('${getApiBase()}/mbg/recipient/$id/toggle'));
       if (res.statusCode == 200) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('✓ Status pengambilan MBG berhasil diperbarui!'), backgroundColor: Color(0xFF047857)),
+          const SnackBar(content: Text('âœ“ Status pengambilan MBG berhasil diperbarui!'), backgroundColor: Color(0xFF047857)),
         );
         _loadAllData();
       }
@@ -10426,7 +10426,7 @@ class _MbgBansosModalSheetState extends State<MbgBansosModalSheet> with SingleTi
 
       if (resBansos.statusCode == 200 || res.statusCode == 200) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('✓ Status penyaluran Bansos berhasil diperbarui!'), backgroundColor: Color(0xFF2563EB)),
+          const SnackBar(content: Text('âœ“ Status penyaluran Bansos berhasil diperbarui!'), backgroundColor: Color(0xFF2563EB)),
         );
         _loadAllData();
       }
@@ -10572,7 +10572,7 @@ class _MbgBansosModalSheetState extends State<MbgBansosModalSheet> with SingleTi
                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
                         ),
                         Text(
-                          _isOfficer ? 'Panel Pengurus • RT 007 Tegal-Gede' : 'Layanan Warga • RT 007 Tegal-Gede',
+                          _isOfficer ? 'Panel Pengurus â€¢ RT 007 Tegal-Gede' : 'Layanan Warga â€¢ RT 007 Tegal-Gede',
                           style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
                         ),
                       ],
@@ -10711,7 +10711,7 @@ class _MbgBansosModalSheetState extends State<MbgBansosModalSheet> with SingleTi
                               border: Border.all(color: isTaken ? const Color(0xFF86EFAC) : const Color(0xFFFDE68A)),
                             ),
                             child: Text(
-                              isTaken ? '✓ Sudah Diambil' : '⏳ Siap Diambil',
+                              isTaken ? 'âœ“ Sudah Diambil' : 'â³ Siap Diambil',
                               style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: isTaken ? const Color(0xFF15803D) : const Color(0xFFB45309)),
                             ),
                           ),
@@ -10776,7 +10776,7 @@ class _MbgBansosModalSheetState extends State<MbgBansosModalSheet> with SingleTi
                           children: [
                             const Icon(Icons.calendar_today_rounded, size: 14, color: Color(0xFF64748B)),
                             const SizedBox(width: 6),
-                            Text('${activeSchedule['distribution_date']} • ${activeSchedule['distribution_time']}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
+                            Text('${activeSchedule['distribution_date']} â€¢ ${activeSchedule['distribution_time']}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
                           ],
                         ),
                         const SizedBox(height: 6),
@@ -10800,20 +10800,20 @@ class _MbgBansosModalSheetState extends State<MbgBansosModalSheet> with SingleTi
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('🍱 MENU BERGIZI HARI INI:', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF166534), letterSpacing: 0.5)),
+                              const Text('ðŸ± MENU BERGIZI HARI INI:', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF166534), letterSpacing: 0.5)),
                               const SizedBox(height: 6),
                               Text(activeSchedule['menu_name'] ?? '-', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF14532D))),
                               if (activeSchedule['nutrition_notes'] != null && activeSchedule['nutrition_notes'].toString().isNotEmpty) ...[
                                 const SizedBox(height: 6),
-                                Text('💡 Kandungan: ${activeSchedule['nutrition_notes']}', style: const TextStyle(fontSize: 11, color: Color(0xFF15803D))),
+                                Text('ðŸ’¡ Kandungan: ${activeSchedule['nutrition_notes']}', style: const TextStyle(fontSize: 11, color: Color(0xFF15803D))),
                               ],
                             ],
                           ),
                         ),
                         const SizedBox(height: 12),
-                        Text('🎯 Sasaran: ${activeSchedule['target_group'] ?? 'Balita & Ibu Hamil'}', style: const TextStyle(fontSize: 12, color: Color(0xFF475569))),
+                        Text('ðŸŽ¯ Sasaran: ${activeSchedule['target_group'] ?? 'Balita & Ibu Hamil'}', style: const TextStyle(fontSize: 12, color: Color(0xFF475569))),
                         if (activeSchedule['notes'] != null && activeSchedule['notes'].toString().isNotEmpty)
-                          Text('📝 Catatan: ${activeSchedule['notes']}', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B), fontStyle: FontStyle.italic)),
+                          Text('ðŸ“ Catatan: ${activeSchedule['notes']}', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B), fontStyle: FontStyle.italic)),
                       ],
                     ),
                   ),
@@ -10828,7 +10828,7 @@ class _MbgBansosModalSheetState extends State<MbgBansosModalSheet> with SingleTi
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('📋 Verifikasi Pengambilan (Admin):', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF0F172A))),
+                const Text('ðŸ“‹ Verifikasi Pengambilan (Admin):', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF0F172A))),
                 ElevatedButton.icon(
                   onPressed: _addMbgRecipientDialog,
                   style: ElevatedButton.styleFrom(
@@ -10858,7 +10858,7 @@ class _MbgBansosModalSheetState extends State<MbgBansosModalSheet> with SingleTi
                   child: ListTile(
                     dense: true,
                     title: Text(r['recipient_name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                    subtitle: Text('Wali: ${r['parent_name'] ?? '-'} • ${r['category']}'),
+                    subtitle: Text('Wali: ${r['parent_name'] ?? '-'} â€¢ ${r['category']}'),
                     trailing: ElevatedButton(
                       onPressed: () => _toggleMbgRecipient(r['id']),
                       style: ElevatedButton.styleFrom(
@@ -10867,7 +10867,7 @@ class _MbgBansosModalSheetState extends State<MbgBansosModalSheet> with SingleTi
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       ),
-                      child: Text(isTaken ? '✓ Diambil' : 'Tandai Ambil', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                      child: Text(isTaken ? 'âœ“ Diambil' : 'Tandai Ambil', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 );
@@ -10922,7 +10922,7 @@ class _MbgBansosModalSheetState extends State<MbgBansosModalSheet> with SingleTi
                                   borderRadius: BorderRadius.circular(99),
                                 ),
                                 child: const Text(
-                                  '🎫 TIKET RESMI PENERIMA BANSOS',
+                                  'ðŸŽ« TIKET RESMI PENERIMA BANSOS',
                                   style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 0.5),
                                 ),
                               ),
@@ -10933,7 +10933,7 @@ class _MbgBansosModalSheetState extends State<MbgBansosModalSheet> with SingleTi
                                   borderRadius: BorderRadius.circular(99),
                                 ),
                                 child: Text(
-                                  isDistributed ? '✓ SUDAH DISERAHKAN' : '⏳ SIAP DI AMBIL',
+                                  isDistributed ? 'âœ“ SUDAH DISERAHKAN' : 'â³ SIAP DI AMBIL',
                                   style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
                                 ),
                               ),
@@ -11024,7 +11024,7 @@ class _MbgBansosModalSheetState extends State<MbgBansosModalSheet> with SingleTi
           ],
 
           // Program List
-          const Text('📦 Daftar Program Bantuan Sosial Aktif:', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF0F172A))),
+          const Text('ðŸ“¦ Daftar Program Bantuan Sosial Aktif:', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF0F172A))),
           const SizedBox(height: 10),
           if (_bansosPrograms.isEmpty)
             const Center(child: Text('Belum ada program bansos aktif.', style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8))))
@@ -11059,10 +11059,10 @@ class _MbgBansosModalSheetState extends State<MbgBansosModalSheet> with SingleTi
                         ],
                       ),
                       const SizedBox(height: 6),
-                      Text('🎁 Bentuk Bantuan: ${p['amount_or_goods']}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF047857))),
+                      Text('ðŸŽ Bentuk Bantuan: ${p['amount_or_goods']}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF047857))),
                       const SizedBox(height: 4),
-                      Text('📅 Pengambilan: ${p['distribution_date']} (${p['distribution_time']})', style: const TextStyle(fontSize: 11, color: Color(0xFF475569))),
-                      Text('📍 Lokasi: ${p['location']}', style: const TextStyle(fontSize: 11, color: Color(0xFF475569))),
+                      Text('ðŸ“… Pengambilan: ${p['distribution_date']} (${p['distribution_time']})', style: const TextStyle(fontSize: 11, color: Color(0xFF475569))),
+                      Text('ðŸ“ Lokasi: ${p['location']}', style: const TextStyle(fontSize: 11, color: Color(0xFF475569))),
                       if (p['requirements'] != null) ...[
                         const SizedBox(height: 6),
                         Text('Syarat: ${p['requirements']}', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B), fontStyle: FontStyle.italic)),
@@ -11076,7 +11076,7 @@ class _MbgBansosModalSheetState extends State<MbgBansosModalSheet> with SingleTi
           // OFFICER SECTION: List & Quick Penyerahan
           if (_isOfficer) ...[
             const SizedBox(height: 16),
-            const Text('📋 Kontrol Penyaluran Bansos (Admin):', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF0F172A))),
+            const Text('ðŸ“‹ Kontrol Penyaluran Bansos (Admin):', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF0F172A))),
             const SizedBox(height: 10),
             if (_bansosRecipients.isEmpty)
               const Center(child: Text('Belum ada penerima bansos terdaftar.', style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8))))
@@ -11093,9 +11093,9 @@ class _MbgBansosModalSheetState extends State<MbgBansosModalSheet> with SingleTi
                   child: ListTile(
                     dense: true,
                     title: Text(r['citizen_name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                    subtitle: Text('NIK: ${r['citizen_nik']} • Tiket: ${r['qr_verification_code']}'),
+                    subtitle: Text('NIK: ${r['citizen_nik']} â€¢ Tiket: ${r['qr_verification_code']}'),
                     trailing: isDone
-                        ? const Text('✓ Selesai', style: TextStyle(color: Color(0xFF16A34A), fontWeight: FontWeight.bold, fontSize: 12))
+                        ? const Text('âœ“ Selesai', style: TextStyle(color: Color(0xFF16A34A), fontWeight: FontWeight.bold, fontSize: 12))
                         : ElevatedButton(
                             onPressed: () => _updateBansosStatus(r['id'], 'distributed'),
                             style: ElevatedButton.styleFrom(
@@ -11376,7 +11376,7 @@ class _PinjamInventarisModalSheetState extends State<PinjamInventarisModalSheet>
                                     children: [
                                       Text(item['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A))),
                                       const SizedBox(height: 2),
-                                      Text('Kategori: ${item['category']} • Kondisi: ${item['condition']}', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                                      Text('Kategori: ${item['category']} â€¢ Kondisi: ${item['condition']}', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
                                       const SizedBox(height: 4),
                                       Text('Tersedia: $avail ${item['unit']}',
                                           style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: avail > 0 ? const Color(0xFF16A34A) : const Color(0xFFDC2626))),
@@ -11438,7 +11438,7 @@ class _PinjamInventarisModalSheetState extends State<PinjamInventarisModalSheet>
                                     Text('${loan['quantity']} ${loan['item_unit']} - ${loan['item_name']}',
                                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A))),
                                     const SizedBox(height: 4),
-                                    Text('Tgl Pinjam: ${loan['loan_date']} • Batas Balik: ${loan['expected_return_date']}',
+                                    Text('Tgl Pinjam: ${loan['loan_date']} â€¢ Batas Balik: ${loan['expected_return_date']}',
                                         style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
                                   ],
                                 ),
@@ -11583,7 +11583,7 @@ class _RembugPollingModalSheetState extends State<RembugPollingModalSheet> {
                                       child: Text(poll['category'] ?? 'Musyawarah', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF4338CA))),
                                     ),
                                     Text(
-                                      isActive ? '🟢 Sesi Buka' : '⚪ Ditutup',
+                                      isActive ? 'ðŸŸ¢ Sesi Buka' : 'âšª Ditutup',
                                       style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: isActive ? const Color(0xFF16A34A) : const Color(0xFF64748B)),
                                     ),
                                   ],
@@ -11639,9 +11639,9 @@ class _RembugPollingModalSheetState extends State<RembugPollingModalSheet> {
 
                                 const SizedBox(height: 6),
                                 if (hasVoted)
-                                  const Text('✓ Suara Anda telah dicatat dalam musyawarah ini.', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF16A34A)))
+                                  const Text('âœ“ Suara Anda telah dicatat dalam musyawarah ini.', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF16A34A)))
                                 else if (isActive)
-                                  const Text('👉 Ketuk salah satu pilihan di atas untuk memberikan suara.', style: TextStyle(fontSize: 11, color: Color(0xFF4F46E5), fontWeight: FontWeight.w600)),
+                                  const Text('ðŸ‘‰ Ketuk salah satu pilihan di atas untuk memberikan suara.', style: TextStyle(fontSize: 11, color: Color(0xFF4F46E5), fontWeight: FontWeight.w600)),
                               ],
                             ),
                           );
@@ -11693,7 +11693,7 @@ class _StrukturOrganisasiModalSheetState extends State<StrukturOrganisasiModalSh
   Future<void> _fetchOrganizationStructure() async {
     setState(() => _isLoading = true);
     try {
-      final res = await http.get(Uri.parse('${getApiBase()}/organization-structure')).timeout(const Duration(seconds: 8));
+      final res = await http.get(Uri.parse('${getApiBase()}/organization-structure')).timeout(const Duration(seconds: 15));
       if (res.statusCode == 200) {
         final decoded = jsonDecode(res.body);
         if (decoded['success'] == true && decoded['data'] is List) {
@@ -11711,58 +11711,13 @@ class _StrukturOrganisasiModalSheetState extends State<StrukturOrganisasiModalSh
       }
     } catch (_) {}
 
-    // Fallback default jika offline atau belum ada database
+    // Gagal fetch: JANGAN tampilkan data contoh lama. Tampilkan kosong + pesan agar sinkron.
     if (mounted) {
       setState(() {
-        _members = _getDefaultMembers();
+        _members = [];
         _isLoading = false;
       });
     }
-  }
-
-  List<Map<String, dynamic>> _getDefaultMembers() {
-    return [
-      {
-        'position_title': '🏛️ PENASIHAT & PEMBINA RT',
-        'names': 'H. Supardi & Suhendar',
-        'description': 'Memberikan arahan kebijakan dan pertimbangan strategis lingkungan.',
-      },
-      {
-        'position_title': '🎖️ KETUA RT.007',
-        'names': 'Ahmad Fauzi',
-        'description': 'Penanggung jawab utama tata kelola warga, ketertiban, dan administrasi.',
-      },
-      {
-        'position_title': '🤝 WAKIL KETUA RT',
-        'names': 'Hendra Wijaya',
-        'description': 'Membantu koordinasi lapangan dan pelaksanaan kegiatan warga.',
-      },
-      {
-        'position_title': '📝 SEKRETARIS RT',
-        'names': 'Dimas Prasetyo',
-        'description': 'Administrasi persuratan, buku registrasi warga, dan dokumentasi.',
-      },
-      {
-        'position_title': '💰 BENDAHARA RT',
-        'names': 'Siti Nurhaliza',
-        'description': 'Pengelolaan kas iuran warga, QRIS digital, dan laporan keuangan.',
-      },
-      {
-        'position_title': '👮 SEKSI KEAMANAN & LINMAS',
-        'names': 'Rudi Hartono (Koordinator) & Tim Linmas',
-        'description': 'Penjagaan pos ronda 24 jam, patroli keliling, dan koordinasi darurat SOS.',
-      },
-      {
-        'position_title': '👶 POSYANDU MELATI RT 007',
-        'names': 'Hj. Nur\'aini & Kader Posyandu',
-        'description': 'Kesehatan balita, penimbangan rutin, pembagian vitamin, dan posyandu lansia.',
-      },
-      {
-        'position_title': '🧹 SEKSI KEBERSIHAN & LINGKUNGAN',
-        'names': 'Joko Sutrisno & Tim Gotong Royong',
-        'description': 'Pengangkutan sampah, pembersihan selokan, dan penataan taman RT.',
-      },
-    ];
   }
 
   Color _parseColor(dynamic colorVal, int index) {
@@ -11854,7 +11809,9 @@ class _StrukturOrganisasiModalSheetState extends State<StrukturOrganisasiModalSh
                       ],
                     ),
                   )
-                : ListView.separated(
+                : _members.isEmpty
+                    ? const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('Belum ada data struktur pengurus.\nTekan ikon âŸ³ untuk memuat ulang.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF64748B), fontSize: 12.5, height: 1.4))))
+                    : ListView.separated(
                     padding: const EdgeInsets.all(18),
                     itemCount: _members.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 12),
@@ -11952,7 +11909,7 @@ class _ProgramKerjaModalSheetState extends State<ProgramKerjaModalSheet> {
   Future<void> _fetchWorkPrograms() async {
     setState(() => _isLoading = true);
     try {
-      final res = await http.get(Uri.parse('${getApiBase()}/work-programs')).timeout(const Duration(seconds: 8));
+      final res = await http.get(Uri.parse('${getApiBase()}/work-programs')).timeout(const Duration(seconds: 15));
       if (res.statusCode == 200) {
         final decoded = jsonDecode(res.body);
         if (decoded['success'] == true && decoded['data'] is List) {
@@ -11970,58 +11927,13 @@ class _ProgramKerjaModalSheetState extends State<ProgramKerjaModalSheet> {
       }
     } catch (_) {}
 
-    // Fallback default
+    // Gagal fetch: JANGAN tampilkan data contoh lama. Tampilkan kosong agar sinkron.
     if (mounted) {
       setState(() {
-        _programs = _getDefaultPrograms();
+        _programs = [];
         _isLoading = false;
       });
     }
-  }
-
-  List<Map<String, dynamic>> _getDefaultPrograms() {
-    return [
-      {
-        'title': 'Makan Bergizi Gratis (MBG) & Bansos Rutin',
-        'status': 'Sedang Berjalan',
-        'status_color': const Color(0xFF10B981),
-        'icon': Icons.restaurant_rounded,
-        'color': const Color(0xFF0D9488),
-        'description': 'Penyaluran paket makanan bergizi bagi anak balita dan bantuan sembako pangan untuk warga yang berhak secara transparan.',
-      },
-      {
-        'title': 'Modernisasi Keamanan: Pos Ronda & 12 Titik CCTV',
-        'status': 'Aktif 24 Jam',
-        'status_color': const Color(0xFF3B82F6),
-        'icon': Icons.shield_rounded,
-        'color': const Color(0xFF2563EB),
-        'description': 'Pemberlakuan absensi GPS geotagging linmas malam, integrasi tombol darurat SOS 1-klik, dan pemantauan CCTV sudut strategis.',
-      },
-      {
-        'title': 'Kerja Bakti Lingkungan & Fogging Nyamuk DBD',
-        'status': 'Minggu Ke-2 & Ke-4',
-        'status_color': const Color(0xFFF59E0B),
-        'icon': Icons.cleaning_services_rounded,
-        'color': const Color(0xFF059669),
-        'description': 'Pembersihan saluran selokan warga, penanaman tanaman peneduh gang, serta pengasapan berkala antisipasi jentik nyamuk.',
-      },
-      {
-        'title': 'Digitalisasi Iuran Kas RT & Transparansi QRIS',
-        'status': 'Realtime Sistem',
-        'status_color': const Color(0xFF10B981),
-        'icon': Icons.account_balance_wallet_rounded,
-        'color': const Color(0xFFEA580C),
-        'description': 'Pencatatan kas otomatis tanpa manipulasi, warga dapat membayar via scan QRIS Bank/E-Wallet dan memantau saldo kapanpun.',
-      },
-      {
-        'title': 'Pelayanan Posyandu Melati (Balita & Lansia)',
-        'status': 'Bulanan',
-        'status_color': const Color(0xFF6366F1),
-        'icon': Icons.child_care_rounded,
-        'color': const Color(0xFFDB2777),
-        'description': 'Pemeriksaan tensi darah lansia, imunisasi lengkap anak, pengukuran tumbuh kembang, dan pemberian nutrisi tambahan.',
-      },
-    ];
   }
 
   @override
@@ -12103,7 +12015,9 @@ class _ProgramKerjaModalSheetState extends State<ProgramKerjaModalSheet> {
                       ],
                     ),
                   )
-                : ListView.separated(
+                : _programs.isEmpty
+                    ? const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('Belum ada data program kerja.\nTekan ikon âŸ³ untuk memuat ulang.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF64748B), fontSize: 12.5, height: 1.4))))
+                    : ListView.separated(
                     padding: const EdgeInsets.all(18),
                     itemCount: _programs.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 12),
@@ -12236,3 +12150,4 @@ class _ProgramKerjaModalSheetState extends State<ProgramKerjaModalSheet> {
     );
   }
 }
+
